@@ -41,15 +41,40 @@ export const ACTIONS=Object.freeze(definitions.map(([id,label,group,kind='pulse'
   else vjoy=index+7;
   return Object.freeze({id,label,group,kind,index,vjoy});
 }));
-export const GROUPS={lighting:'Đèn & tín hiệu',visibility:'Tầm nhìn',cabin:'Vận hành & cabin',assistance:'Hỗ trợ lái',truck:'Xe tải',game:'Tiện ích game'};
+export const GROUPS={lighting:'Đèn & tín hiệu',visibility:'Tầm nhìn',cabin:'Vận hành & cabin',assistance:'Hỗ trợ lái',truck:'Xe tải',game:'Tiện ích game',xbox:'Tay cầm Xbox (Chuẩn)'};
+export const XBOX_NATIVE_INDICES=Object.freeze(new Set([7,8,9,25,34,58,59,60,61,62,63]));
+export const XBOX_DIRECT_BUTTONS=Object.freeze([
+  {id:'xboxA',label:'Nút A (Xbox)',short:'A',group:'xbox',kind:'hold'},
+  {id:'xboxB',label:'Nút B (Xbox)',short:'B',group:'xbox',kind:'hold'},
+  {id:'xboxX',label:'Nút X (Xbox)',short:'X',group:'xbox',kind:'hold'},
+  {id:'xboxY',label:'Nút Y (Xbox)',short:'Y',group:'xbox',kind:'hold'},
+  {id:'xboxLB',label:'Nút LB (Xbox)',short:'LB',group:'xbox',kind:'hold'},
+  {id:'xboxRB',label:'Nút RB (Xbox)',short:'RB',group:'xbox',kind:'hold'},
+  {id:'xboxStart',label:'Menu / Start',short:'☰',group:'xbox',kind:'hold'},
+  {id:'xboxBack',label:'View / Back',short:'⧉',group:'xbox',kind:'hold'},
+  {id:'xboxL3',label:'Nhấn cần L3',short:'L3',group:'xbox',kind:'hold'},
+  {id:'xboxR3',label:'Nhấn cần R3',short:'R3',group:'xbox',kind:'hold'},
+  {id:'dpadUp',label:'D-Pad Lên ▲',short:'▲',group:'xbox',kind:'hold'},
+  {id:'dpadDown',label:'D-Pad Xuống ▼',short:'▼',group:'xbox',kind:'hold'},
+  {id:'dpadLeft',label:'D-Pad Trái ◀',short:'◀',group:'xbox',kind:'hold'},
+  {id:'dpadRight',label:'D-Pad Phải ▶',short:'▶',group:'xbox',kind:'hold'}
+]);
+export const XBOX_COMPAT_AUX_IDS=Object.freeze(new Set(['horn','parkingBrake','camera','lookBack','lookLeft','lookRight','pause','resetVehicle']));
+export function getDefaultKeyForAction(index,profile){
+  const isGear=index<10;
+  const isAtGear=(profile?.mode==='AT'&&index===6)||(index>=7&&index<=9);
+  const isXboxNative=profile?.backend==='xinput'&&XBOX_NATIVE_INDICES.has(index);
+  if((isGear&&profile?.backend==='vjoy')||isAtGear||isXboxNative)return 0;
+  return DEFAULT_KEYS[index]||0;
+}
 export const GAMES=[
   {id:'generic',name:'Game tùy chỉnh',executables:[],backend:'xinput',range:900,modes:['AT','MT','MTC','H'],groups:Object.keys(GROUPS)},
-  {id:'forza',name:'Forza Horizon',executables:['forzahorizon4.exe','forzahorizon5.exe'],backend:'xinput',range:360,modes:['AT','MT','MTC','H'],groups:['cabin','game']},
-  {id:'beamng',name:'BeamNG.drive',executables:['beamng.drive.x64.exe','beamng.drive.x86.exe','beamng.drive.exe'],backend:'vjoy',range:900,modes:['AT','MT','MTC','H'],groups:Object.keys(GROUPS)},
+  {id:'forza',name:'Forza Horizon / Motorsport',executables:['forzahorizon4.exe','forzahorizon5.exe','forzamotorsport.exe','forza_gaming.desktop.x64_release_final.exe'],backend:'xinput',range:360,modes:['AT','MT','MTC','H'],groups:['cabin','game']},
+  {id:'beamng',name:'BeamNG.drive',executables:['beamng.drive.x64.exe','beamng.drive.x86.exe','beamng.drive.exe','beamng.drive.x64.vulkan.exe'],backend:'vjoy',range:900,modes:['AT','MT','MTC','H'],groups:Object.keys(GROUPS)},
   {id:'ets2',name:'Euro Truck Simulator 2',executables:['eurotrucks2.exe','eurotrucks2_x64.exe','eurotrucks.exe','truckersmp-launcher.exe'],backend:'vjoy',range:900,modes:['AT','MT','MTC','H'],groups:Object.keys(GROUPS)},
   {id:'ats',name:'American Truck Simulator',executables:['amtrucks.exe','amtrucks64.exe','amtrucks_x64.exe'],backend:'vjoy',range:900,modes:['AT','MT','MTC','H'],groups:Object.keys(GROUPS)},
-  {id:'assetto',name:'Assetto Corsa',executables:['acs.exe','acs_x86.exe','acc.exe'],backend:'vjoy',range:900,modes:['AT','MT','MTC','H'],groups:['lighting','cabin','assistance','game']},
-  {id:'dirt',name:'DiRT Rally / EA WRC',executables:['dirtrally2.exe','wrc.exe','wrc-win64-shipping.exe'],backend:'xinput',range:540,modes:['AT','MT','MTC','H'],groups:['cabin','game']}
+  {id:'assetto',name:'Assetto Corsa / ACC',executables:['acs.exe','acs_x86.exe','acc.exe','ac2-win64-shipping.exe','assettocorsaevo.exe'],backend:'vjoy',range:900,modes:['AT','MT','MTC','H'],groups:['lighting','cabin','assistance','game']},
+  {id:'dirt',name:'DiRT Rally / EA WRC / F1',executables:['dirtrally.exe','dirtrally2.exe','dirt5.exe','wrc.exe','wrc-win64-shipping.exe','f1_23.exe','f1_24.exe','f1_25.exe'],backend:'xinput',range:540,modes:['AT','MT','MTC','H'],groups:['cabin','game']}
 ];
 export const MODES={AT:'Số tự động',MT:'Số tay tuần tự',MTC:'Số tay + côn',H:'H-pattern + côn'};
 export function createProfile(gameId='generic',saved={}) {
@@ -150,6 +175,16 @@ export function resolveVJoyButton(actionId,mode='AT',maxButtons=70){
 }
 
 export function resolveActionRoute(action,profile,capabilities={}) {
+  const mode=capabilities?.mode||profile?.mode||'AT';
+  const backend=profile?.backend||'xinput';
+  const maxButtons=capabilities?.buttons!==undefined?capabilities.buttons:(backend==='vjoy'?70:0);
+
+  const xboxDirect=XBOX_DIRECT_BUTTONS.find(x=>x.id===action||(typeof action==='object'&&action?.id===x.id));
+  if(xboxDirect){
+    return backend==='xinput'
+      ?{type:'xinput',isPrimary:true,xboxButton:xboxDirect.id}
+      :{type:'none',key:0,reason:'Nút tay cầm Xbox chỉ dùng khi đầu ra là Xbox (XInput)'};
+  }
   let canonical=action;
   if(typeof action==='string'){
     canonical=ACTIONS.find(a=>a.id===action);
@@ -167,10 +202,6 @@ export function resolveActionRoute(action,profile,capabilities={}) {
   }
   if(!canonical)return {type:'none',reason:'Action không tồn tại'};
 
-  const mode=capabilities?.mode||profile?.mode||'AT';
-  const backend=profile?.backend||'xinput';
-  const maxButtons=capabilities?.buttons!==undefined?capabilities.buttons:(backend==='vjoy'?70:0);
-
   if(canonical.group&&canonical.group!=='transmission'&&profile?.groups&&!profile.groups.includes(canonical.group)){
     return {type:'none',reason:'Không thuộc nhóm profile hỗ trợ'};
   }
@@ -187,11 +218,9 @@ export function resolveActionRoute(action,profile,capabilities={}) {
     return {type:'xinput',isPrimary:true};
   }
 
-  const isGear=canonical.index<10;
-  const isAtGear=(mode==='AT'&&canonical.index===6)||(canonical.index>=7&&canonical.index<=9);
-  const defaultKey=((isGear&&backend==='vjoy')||isAtGear)?0:(DEFAULT_KEYS[canonical.index]||0);
+  const isXboxCustomAction=backend==='xinput'&&XBOX_NATIVE_INDICES.has(canonical.index);
   const isExplicit=profile?.keys&&(canonical.index in profile.keys||String(canonical.index) in profile.keys);
-  const key=isExplicit?Number(profile.keys[canonical.index]):defaultKey;
+  const key=isExplicit?Number(profile.keys[canonical.index]):getDefaultKeyForAction(canonical.index,profile);
 
   if(key!==0){
     if(capabilities.keyboard===false){
@@ -212,9 +241,10 @@ export function resolveActionRoute(action,profile,capabilities={}) {
     const xinputSupported=[
       'parkingBrake','handbrake','camera','cameraPrimary',
       'shiftUp','shiftDown','clutchTap','clutchQuick','nitro',
-      'park','reverse','neutral','drive'
+      'park','reverse','neutral','drive',
+      'horn','lookBack','lookLeft','lookRight','pause','resetVehicle'
     ];
-    if(xinputSupported.includes(canonical.id)){
+    if(xinputSupported.includes(canonical.id)||isXboxCustomAction){
       return {type:'xinput',isExplicit};
     }
     return {type:'none',key:0,reason:'XInput không hỗ trợ action phụ trợ này khi tắt phím'};
@@ -227,3 +257,16 @@ export function supportsAction(action,profile,capabilities={}) {
   const route=resolveActionRoute(action,profile,capabilities);
   return route.type!=='none';
 }
+
+export {
+  STEER_RANGE_PRESETS,
+  BACKENDS,
+  STEERING_INPUT_MODES,
+  WHEEL_LAYOUT_OPTIONS,
+  SEND_RATE_OPTIONS,
+  CONTROL_SETTING_DEFINITIONS,
+  CONTROL_SETTING_SCHEMA,
+  DEFAULT_CONTROL_SETTINGS,
+  validateControlSettings,
+  formatControlSettingValue
+} from './settings-schema.js';

@@ -1,6 +1,6 @@
 {
   "name": "lan-racing-wheel-workspace",
-  "version": "1.0.0",
+  "version": "1.0.11",
   "type": "module",
   "main": "apps/desktop/bundle.cjs",
   "description": "Phone-based LAN and USB-tethered racing wheel receiver for Windows",
@@ -17,13 +17,18 @@
     "start:gateway": "node apps/gateway/src/index.js",
     "start:bridge": "dotnet run --project apps/bridge/Bridge/Bridge.csproj",
     "desktop": "npm run build:bundle && npx electron apps/desktop/bundle.cjs",
-    "build:bridge": "dotnet publish apps/bridge/Bridge/Bridge.csproj -c Release -r win-x64 -o apps/bridge/publish",
-    "build:bundle": "npx esbuild apps/desktop/main.js --bundle --platform=node --format=cjs --target=node20 --outfile=apps/desktop/bundle.cjs --external:electron",
+    "fetch:drivers": "node scripts/fetch-drivers.mjs",
+    "build:bridge": "dotnet publish apps/bridge/Bridge/Bridge.csproj -c Release -r win-x64 --self-contained true -p:DebugType=none -p:DebugSymbols=false -o apps/bridge/publish",
+    "build:bundle": "npx esbuild apps/desktop/main.js --bundle --platform=node --format=cjs --target=node20 --outfile=apps/desktop/bundle.cjs --external:electron --external:electron-updater",
     "build:desktop": "npm run build:bridge && npm run build:bundle && npx electron-builder --config apps/desktop/electron-builder.json",
+    "build:desktop:full": "npm run fetch:drivers && npm run build:desktop",
+    "release:prepare": "node scripts/prepare-release.mjs",
+    "release:upload": "node scripts/upload-release-r2.mjs",
     "dist": "npm run build:desktop",
     "pack": "npm run build:desktop"
   },
   "dependencies": {
+    "electron-updater": "^6.8.11",
     "express": "^4.22.3",
     "qrcode": "^1.5.4",
     "qrcode-terminal": "^0.12.0",

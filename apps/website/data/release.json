@@ -1,0 +1,37 @@
+{
+  "status": "verified",
+  "approvedForWebsite": true,
+  "approvedAt": "2026-12-15T07:08:00.000Z",
+  "channel": "stable",
+  "version": "1.0.11",
+  "publishedAt": "2026-12-15T07:08:00.000Z",
+  "releaseNotesUrl": null,
+  "asset": {
+    "name": "LAN Racing Wheel Receiver Setup 1.0.11.exe",
+    "url": "https://pub-956c9c9becda4816a06b655b111ccf21.r2.dev/LAN%20Racing%20Wheel%20Receiver%20Setup%201.0.11.exe",
+    "sizeBytes": 141383885,
+    "os": "windows",
+    "arch": "x64",
+    "kind": "installer",
+    "checksumChecked": true,
+    "checksumAlgorithm": "sha256",
+    "checksum": "f3ca701bc6df5349417bc6ea64f44ab4c847d7d541053d3f642bcff8de995337"
+  },
+  "notes": [
+    "Sửa lỗi trạng thái kết nối ảo / chậm cập nhật khi đóng trang hoặc tắt màn hình điện thoại",
+    "Bấm nút Bắt đầu trên điện thoại luôn hiện rõ nguyên nhân nếu máy tính thiếu Driver ViGEmBus hoặc vJoy",
+    "Tối ưu dung lượng bộ cài gọn nhẹ hơn, quét QR vào thẳng và chống nhiễu điện cảm ứng khi cắm cáp USB"
+  ],
+  "requirements": {
+    "osLabel": "Windows 10 / 11 (64-bit)",
+    "cpuLabel": "x64",
+    "dependencies": [
+      "ViGEmBus (giả lập tay cầm Xbox XInput)",
+      "vJoy (tùy chọn cho chế độ vô-lăng và nhiều nút mở rộng)"
+    ],
+    "testedConfigurations": [
+      "Windows 11 x64 (bộ cài NSIS v1.0.11 và bộ kiểm thử tự động)"
+    ]
+  },
+  "statusMessage": "Phiên bản v1.0.11 đã được tải lên và xác minh trực tiếp trên máy chủ phát hành Cloudflare R2."
+}

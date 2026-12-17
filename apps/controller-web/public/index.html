@@ -7,7 +7,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" media="print" onload="this.media='all'">
-<link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json"><link rel="stylesheet" href="style.css?v=47">
+<link rel="icon" href="icon.png"><link rel="manifest" href="manifest.json?v=59"><link rel="stylesheet" href="style.css?v=59">
+<style>[hidden]{display:none !important;}</style>
 </head>
 <body>
 <div id="rotate-hint"><div>↻</div><strong>Xoay ngang điện thoại</strong><span>Giao diện lái được khóa theo chế độ ngang để thao tác ổn định.</span></div>
@@ -23,11 +24,26 @@
   <button id="connect-open" class="small">Kết nối</button>
 </header>
 <main>
-  <div id="notice" role="status" class="notice">Kết nối Receiver trên máy tính để bắt đầu.</div>
+  <div id="driving-hud-menu" class="driving-hud-menu" hidden>
+    <button type="button" id="driving-pill-toggle" class="driving-pill-toggle" aria-expanded="false" aria-controls="driving-quick-bar">
+      <span id="driving-pill-dot" class="dot"></span>
+      <span id="driving-pill-rtt">— ms</span>
+      <span class="pill-sep">·</span>
+      <span class="pill-menu-lbl">☰ Menu</span>
+    </button>
+    <div id="driving-quick-bar" class="driving-quick-bar" hidden>
+      <button type="button" id="quick-stop" class="micro danger">⏹ Dừng</button>
+      <button type="button" id="quick-steer-cycle" class="micro" hidden>🎛 Đổi lái</button>
+      <button type="button" id="quick-layout-edit" class="micro">📐 Bố cục / Thêm nút</button>
+      <button type="button" id="quick-setup-open" class="micro">⚙ Cài đặt</button>
+      <button type="button" id="quick-fullscreen-btn" class="micro">⛶ Toàn MH</button>
+    </div>
+  </div>
+  <div id="notice" role="status" class="notice">Mở Wheel Receiver trên máy tính để kết nối và bắt đầu.</div>
   <section id="drive-panel" class="panel">
     <div id="cockpit-main" class="cockpit">
-      <article id="hud-wheel" class="wheel-card core-module hud-widget" data-widget-id="hud-wheel"><div class="module-title"><span>VÔ-LĂNG</span><output id="wheel-angle">0°</output></div><div class="wheel-stage"><canvas id="wheel-canvas" aria-label="Vô-lăng cảm ứng"></canvas></div><div class="module-foot"><button id="wheel-range-btn" class="micro badge range-switcher" title="Chạm để chuyển nhanh góc quay: 360° ➔ 540° ➔ 720° ➔ 900° ➔ 1080°"><span id="wheel-range">900°</span> ▾</button><button id="center" class="micro">Cân tâm</button></div></article>
-      <article id="hud-transmission" class="transmission-card core-module hud-widget mode-at" data-widget-id="hud-transmission"><div class="module-title"><span>HỘP SỐ</span><span id="mode-badge" class="badge">AT</span></div><div id="gear-display" class="gear-display">—</div><div id="gear-buttons" class="gear-buttons"></div><div id="h-shifter-truck-toggles" class="h-shifter-truck-toggles" hidden><button type="button" id="h-range-toggle" class="shifter-toggle-btn" data-action="range" title="Chuyển tầng số xe tải: 1-6 ↔ 7-12"><span class="toggle-dot"></span><span class="toggle-txt">RANGE · 1-6</span></button><button type="button" id="h-split-toggle" class="shifter-toggle-btn" data-action="splitter" title="Chuyển nửa số xe tải: L ↔ H"><span class="toggle-dot"></span><span class="toggle-txt">SPLIT · L</span></button></div><div id="h-shifter" class="h-shifter" aria-label="Cần số H-pattern 6 cấp và số lùi" hidden><svg viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none"><path class="h-gate-bg" d="M14 26V74M14 50H66M40 26V74M66 26V74M66 50H88V74"/><path class="h-gate-slot" d="M14 26V74M14 50H66M40 26V74M66 26V74M66 50H88V74"/></svg><button data-h-gear="gear1" style="--x:14%;--y:20%">1</button><button data-h-gear="gear2" style="--x:14%;--y:80%">2</button><button data-h-gear="gear3" style="--x:40%;--y:20%">3</button><button data-h-gear="gear4" style="--x:40%;--y:80%">4</button><button data-h-gear="gear5" style="--x:66%;--y:20%">5</button><button data-h-gear="gear6" style="--x:66%;--y:80%">6</button><button data-h-gear="reverse" style="--x:88%;--y:80%">R</button><div id="h-knob" class="h-knob" role="slider" aria-label="Núm cần số" tabindex="0">N</div></div><div class="shift-buttons"><button data-primary="shiftDown" aria-label="Xuống số">−</button><div class="sequential-badge" aria-hidden="true"><img src="images/hop_so_tuan_tu.png" alt="" draggable="false" /></div><button data-primary="shiftUp" aria-label="Lên số">+</button></div><button data-primary="handbrake" class="handbrake">PHANH TAY</button></article>
+      <article id="hud-wheel" class="wheel-card core-module hud-widget" data-widget-id="hud-wheel"><div class="module-title wheel-head"><span id="steer-title">VÔ-LĂNG</span><div id="steer-mode-pills" class="steer-mode-pills" role="group" aria-label="Chọn kiểu lái Xbox" hidden><button type="button" class="steer-pill active" data-steer-mode="wheel" title="Vô-lăng xoay">🛞<span>Lái</span></button><button type="button" class="steer-pill" data-steer-mode="joystick" title="Cần gạt Joystick">🕹️<span>Joy</span></button><button type="button" class="steer-pill" data-steer-mode="buttons" title="Nút Trái / Phải">◀▶<span>Nút</span></button></div><output id="wheel-angle">0°</output></div><div class="wheel-stage"><canvas id="wheel-canvas" aria-label="Vô-lăng cảm ứng"></canvas><div id="joystick-stage" class="joystick-stage" aria-label="Cần gạt Joystick" hidden><div class="joystick-track"><span class="joy-side joy-left">◀ L</span><span class="joy-side joy-right">R ▶</span><div class="joystick-mid"></div><div id="joystick-fill" class="joystick-fill"></div><div id="joystick-knob" class="joystick-knob"><span>◀ ▶</span></div></div></div><div id="steer-buttons-stage" class="steer-buttons-stage" aria-label="Nút bấm đánh lái trái phải" hidden><div class="steer-bar"><div class="joystick-mid"></div><div id="steer-buttons-fill" class="joystick-fill"></div></div><div class="steer-btn-row"><button type="button" id="steer-btn-left" class="steer-dir-btn" aria-label="Rẽ trái">◀</button><button type="button" id="steer-btn-right" class="steer-dir-btn" aria-label="Rẽ phải">▶</button></div></div></div><div id="wheel-module-foot" class="module-foot"><button id="wheel-range-btn" class="micro badge range-switcher" title="Chạm để chuyển nhanh góc quay: 360° ➔ 540° ➔ 720° ➔ 900° ➔ 1080°"><span id="wheel-range">900°</span> ▾</button><button id="center" class="micro">Cân tâm</button></div></article>
+      <article id="hud-transmission" class="transmission-card core-module hud-widget mode-at" data-widget-id="hud-transmission"><div class="module-title"><span>HỘP SỐ</span><span id="mode-badge" class="badge">AT</span></div><div id="gear-display" class="gear-display">—</div><div id="gear-buttons" class="gear-buttons"></div><div id="h-shifter-truck-toggles" class="h-shifter-truck-toggles" hidden><button type="button" id="h-range-toggle" class="shifter-toggle-btn" data-action="range" title="Chuyển tầng số xe tải: 1-6 ↔ 7-12"><span class="toggle-dot"></span><span class="toggle-txt">RANGE · 1-6</span></button><button type="button" id="h-split-toggle" class="shifter-toggle-btn" data-action="splitter" title="Chuyển nửa số xe tải: L ↔ H"><span class="toggle-dot"></span><span class="toggle-txt">SPLIT · L</span></button></div><div id="h-shifter" class="h-shifter" aria-label="Cần số H-pattern 6 cấp và số lùi" hidden><svg viewBox="0 0 100 100" aria-hidden="true" preserveAspectRatio="none"><path class="h-gate-bg" d="M13 24V76M13 50H69M41 24V76M69 24V76M69 50H90V76"/><path class="h-gate-slot" d="M13 24V76M13 50H69M41 24V76M69 24V76M69 50H90V76"/></svg><button data-h-gear="gear1" style="--x:13%;--y:20%">1</button><button data-h-gear="gear2" style="--x:13%;--y:80%">2</button><button data-h-gear="gear3" style="--x:41%;--y:20%">3</button><button data-h-gear="gear4" style="--x:41%;--y:80%">4</button><button data-h-gear="gear5" style="--x:69%;--y:20%">5</button><button data-h-gear="gear6" style="--x:69%;--y:80%">6</button><button data-h-gear="reverse" style="--x:90%;--y:80%">R</button><div id="h-knob" class="h-knob" role="slider" aria-label="Núm cần số" tabindex="0">N</div></div><div class="shift-buttons"><button data-primary="shiftDown" aria-label="Xuống số">−</button><div class="sequential-badge" aria-hidden="true"><img src="graphics-kit/runtime/shifter/sequential-idle.png" alt="" draggable="false" /></div><button data-primary="shiftUp" aria-label="Lên số">+</button></div><button data-primary="handbrake" class="handbrake">PHANH TAY</button></article>
       <article id="hud-pedals" class="pedals-card core-module hud-widget" data-widget-id="hud-pedals"><div class="module-title"><span>BÀN ĐẠP</span><span>INPUT</span></div><div class="pedals">
         <div id="clutch-col" class="pedal-card clutch"><span>CÔN</span><output id="clutch-val">0%</output><div class="pedal-track"><div id="clutch-fill" class="pedal-gauge"></div><div class="pedal-ticks"></div></div></div>
         <div id="brake-col" class="pedal-card brake"><span>PHANH</span><output id="brake-val">0%</output><div class="pedal-track"><div id="brake-fill" class="pedal-gauge"></div><div class="pedal-ticks"></div></div></div>
@@ -40,100 +56,173 @@
   <aside id="layout-editor" hidden>
     <div class="layout-toolbar">
       <div class="layout-title-block">
-        <strong>CHỈNH BỐ CỤC & NÚT BẤM</strong>
-        <span id="layout-status">Chạm nút để chỉnh kích thước/vị trí. Kéo để di chuyển.</span>
+        <strong>CHỈNH BỐ CỤC</strong>
+        <span id="layout-status">Chạm để chọn · Kéo để xếp vị trí</span>
       </div>
       <div class="layout-tools">
         <select id="layout-preset-select" class="micro-select" title="Chọn bố cục mẫu">
-          <option value="">-- Mẫu bố cục --</option>
-          <option value="truck_simulator">🚛 Euro Truck / Xe Tải</option>
-          <option value="default_left">📱 Chuẩn Vô-lăng Trái</option>
-          <option value="inverted_right">🔄 Đảo Vô-lăng Phải</option>
-          <option value="arcade_center">🏎️ Arcade Vô-lăng Giữa</option>
-          <option value="large_touch">🎮 Nút Lớn Dễ Bấm</option>
+          <option value="">Mẫu bố cục</option>
+          <option value="xbox_gamepad">🎮 Tay cầm Xbox</option>
+          <option value="truck_simulator">🚛 Xe Tải / ETS2</option>
+          <option value="default_left">📱 Chuẩn Trái</option>
+          <option value="inverted_right">🔄 Đảo Phải</option>
+          <option value="arcade_center">🏎️ Arcade Giữa</option>
+          <option value="large_touch">🕹️ Nút Lớn</option>
         </select>
-        <button id="layout-toggle-palette" class="micro">➕ Thêm nút</button>
-        <button id="layout-reset-preset" class="micro">🔄 Mặc định</button>
-        <button id="layout-clear" class="micro danger">Xóa hết</button>
-        <button id="layout-done" class="micro primary">💾 Lưu & Xong</button>
+        <button id="layout-reset-preset" class="micro" title="Khôi phục mặc định">🔄 Mặc định</button>
+        <button id="layout-load-receiver" class="micro" title="Tải bố cục đã lưu từ máy tính Receiver">📥 Tải PC</button>
+        <button id="layout-clear" class="micro danger">🗑️ Xóa hết</button>
+      </div>
+      <div class="layout-pinned-actions">
+        <button id="layout-toggle-palette" class="micro accent-btn">➕ Thêm nút</button>
+        <button id="layout-done" class="micro primary layout-save-pinned">💾 Lưu &amp; Xong</button>
       </div>
     </div>
+    <button type="button" id="layout-fab-add" class="layout-fab-add" title="Mở danh sách thêm hoặc xóa nút">➕ Thêm nút</button>
 
-    <!-- Floating Adjuster Panel when a button is selected -->
+    <!-- Compact Floating Adjuster Pill when an item or core module is selected -->
     <div id="layout-adjuster" class="layout-adjuster" hidden>
       <div class="adjuster-header">
-        <strong id="adjuster-title">⚙️ Đang chọn nút</strong>
+        <strong id="adjuster-title">⚙️ Đang chọn</strong>
         <div class="adjuster-actions">
-          <button id="layout-duplicate" class="micro" title="Tạo thêm 1 nút cùng chức năng cho tay còn lại">📋 Nhân bản (Dự phòng)</button>
+          <button id="layout-duplicate" class="micro" title="Tạo thêm 1 nút cùng chức năng">📋 Nhân bản</button>
           <button id="layout-remove" class="micro danger" title="Xóa nút này">🗑️ Xóa</button>
+          <button id="adjuster-save" class="micro primary" title="Lưu thay đổi">💾 Lưu</button>
+          <button id="layout-deselect" class="micro" title="Đóng thanh chỉnh">✕</button>
         </div>
       </div>
       <div class="adjuster-row">
         <div class="adjuster-group size-group">
-          <label>Kích thước: <output id="adjuster-size-val">60px</output></label>
           <div class="size-controls">
-            <button id="layout-smaller" class="micro" title="Thu nhỏ nút">A−</button>
+            <span class="adjuster-lbl">Cỡ <output id="adjuster-size-val">60px</output></span>
+            <button id="layout-smaller" class="micro" title="Thu nhỏ">−</button>
             <input id="adjuster-size-slider" type="range" min="36" max="130" step="2" value="60">
-            <button id="layout-larger" class="micro" title="Phóng to nút">A+</button>
+            <button id="layout-larger" class="micro" title="Phóng to">+</button>
           </div>
           <div class="size-presets">
-            <button type="button" class="preset-chip" data-size="48">Nhỏ 48px</button>
-            <button type="button" class="preset-chip" data-size="64">Vừa 64px</button>
-            <button type="button" class="preset-chip" data-size="80">Lớn 80px</button>
-            <button type="button" class="preset-chip" data-size="100">Cực lớn 100px</button>
+            <button type="button" class="preset-chip" data-size="48">48</button>
+            <button type="button" class="preset-chip" data-size="64">64</button>
+            <button type="button" class="preset-chip" data-size="80">80</button>
+            <button type="button" class="preset-chip" data-size="100">100</button>
           </div>
         </div>
         <div class="adjuster-group opacity-group">
-          <label>Độ mờ: <output id="adjuster-opacity-val">100%</output></label>
+          <label><span>Mờ</span> <output id="adjuster-opacity-val">100%</output></label>
           <input id="adjuster-opacity-slider" type="range" min="30" max="100" step="5" value="100">
         </div>
       </div>
     </div>
 
+    <!-- Fullscreen Categorized Button List Modal -->
     <div id="layout-palette-container" class="layout-palette-container" hidden>
-      <div class="palette-header">
-        <span>Chọn nút chức năng hoặc kéo ra màn hình:</span>
-        <button id="layout-close-palette" class="micro">✕ Đóng khay</button>
+      <div class="palette-modal-card">
+        <div class="palette-header">
+          <div class="palette-title-wrap">
+            <strong>📋 DANH SÁCH NÚT CHỨC NĂNG</strong>
+            <span id="palette-active-count" class="badge">0 nút đang bật</span>
+          </div>
+          <div class="palette-search-wrap">
+            <input id="palette-search" type="search" placeholder="Tìm nút (vd: còi, đèn, A, D-Pad...)" autocomplete="off">
+          </div>
+          <button id="layout-close-palette" class="small primary">💾 Lưu &amp; quay lại</button>
+        </div>
+        <div id="palette-tabs" class="palette-tabs" role="tablist" aria-label="Nhóm nút chức năng"></div>
+        <div id="layout-palette" class="layout-palette"></div>
       </div>
-      <div id="layout-palette" class="layout-palette"></div>
     </div>
   </aside>
 
   <section id="setup-panel" class="settings-overlay" hidden>
-    <div class="settings-head"><div><span class="eyebrow">THIẾT LẬP RECEIVER</span><h1>Profile & điều khiển</h1></div><button id="setup-close">Đóng</button></div>
-    <div class="setup-grid">
-      <article class="card settings-card"><h2>Game & chế độ lái</h2>
-        <label>Chọn profile<select id="selection"><option value="auto">Auto · nhận diện game</option><option value="manual">Thủ công · khóa profile</option></select></label>
-        <label>Game<select id="game"></select></label><label>Hộp số<select id="mode"></select></label>
-        <label>Đầu ra<select id="backend"><option value="xinput">XInput · gamepad</option><option value="vjoy">vJoy · vô-lăng / nhiều nút</option></select></label>
-        <label>Tiến trình tùy chỉnh (.exe)<input id="executable" placeholder="my-driving-game.exe" maxlength="100"></label>
-        <p id="detected" class="tiny">Chưa nhận diện game.</p><p id="capabilities" class="tiny"></p>
-        <button id="apply-profile" class="primary wide">Lưu & áp dụng profile</button><button id="apply-pending" class="wide" hidden>Áp dụng profile tự nhận diện</button>
-        <button type="button" id="reset-profile" class="wide" style="margin-top:6px">Khôi phục profile mặc định</button>
+    <div class="settings-head">
+      <div><span class="eyebrow">THIẾT LẬP ĐIỀU KHIỂN</span><h1>Cài đặt &amp; Hồ sơ Game</h1></div>
+      <div class="settings-head-actions">
+        <button type="button" id="setup-open-layout" class="small">📐 Bố cục &amp; Thêm nút</button>
+        <button id="setup-close" class="small primary">Xong</button>
+      </div>
+    </div>
+
+    <div class="setup-tabs" role="tablist" aria-label="Nhóm cài đặt">
+      <button type="button" class="setup-tab active" role="tab" aria-selected="true" data-setup-tab="profile">🎮 Game &amp; Đầu ra</button>
+      <button type="button" class="setup-tab" role="tab" aria-selected="false" data-setup-tab="feel">🎛️ Lái &amp; Tùy biến</button>
+      <button type="button" class="setup-tab" role="tab" aria-selected="false" data-setup-tab="keys">⌨️ Gán nút &amp; Phím</button>
+      <button type="button" class="setup-tab" role="tab" aria-selected="false" data-setup-tab="network">🔌 Kết nối &amp; USB</button>
+    </div>
+
+    <!-- Tab 1: Game & Output -->
+    <div class="setup-pane" data-setup-panel="profile">
+      <div class="setup-grid">
+        <article class="card settings-card">
+          <h2>Hồ sơ Game &amp; Hộp số</h2>
+          <label>Chế độ nhận diện<select id="selection"><option value="auto">Tự động nhận game đang mở</option><option value="manual">Thủ công · khóa game bên dưới</option></select></label>
+          <p id="selection-hint" class="tiny">Ở chế độ Tự động, ứng dụng chuyển hồ sơ theo game bạn mở trên PC.</p>
+          <label>Game mục tiêu<select id="game"></select></label>
+          <div class="two-col-mini">
+            <label>Hộp số<select id="mode"></select></label>
+            <label>Đầu ra PC<select id="backend"></select></label>
+          </div>
+          <label>File chạy tùy chỉnh (.exe)<input id="executable" placeholder="ten-game.exe" maxlength="100"></label>
+          <p id="detected" class="tiny">Chưa nhận diện game.</p>
+          <p id="capabilities" class="tiny"></p>
+        </article>
+        <article class="card settings-card">
+          <h2>Lưu, Đồng bộ &amp; Sao lưu</h2>
+          <p class="tiny">Thay đổi Game, Hộp số hoặc Đầu ra xong hãy bấm Áp dụng để cập nhật cho máy tính.</p>
+          <button id="apply-profile" class="primary wide">💾 Lưu &amp; áp dụng hồ sơ</button>
+          <button id="apply-pending" class="wide" hidden>Áp dụng game vừa phát hiện</button>
+          <button type="button" id="download-layout-setup" class="wide" style="margin-top:8px">📥 Tải giao diện nút từ PC</button>
+          <div class="button-row" style="margin-top:8px">
+            <button id="export-profile">Xuất (.json)</button>
+            <label class="file-button">Nhập (.json)<input id="import-profile" type="file" accept=".json" hidden></label>
+            <button type="button" id="reset-profile" class="danger">Khôi phục gốc</button>
+          </div>
+        </article>
+      </div>
+    </div>
+
+    <!-- Tab 2: Steering, Pedals & UI Customization -->
+    <div class="setup-pane" data-setup-panel="feel" hidden>
+      <div id="phone-settings-grid" class="setup-grid"></div>
+      <div class="setup-feel-footer card settings-card" style="max-width:1200px;margin:8px auto 0">
+        <div class="button-row" style="margin-top:0;align-items:center">
+          <button type="button" id="save-settings-btn" class="primary">💾 Lưu &amp; đồng bộ máy tính</button>
+          <button type="button" id="reset-settings">Đặt lại mặc định</button>
+        </div>
+        <p class="tiny" style="margin-top: 8px; line-height: 1.45; color: var(--muted);">💡 Mẹo lái thật 1:1 trong game: đặt Steering Deadzone = 0 và Non-linearity = 0 trong phần Controls của game.</p>
+      </div>
+    </div>
+
+    <!-- Tab 3: Key Bindings -->
+    <div class="setup-pane" data-setup-panel="keys" hidden>
+      <article class="card settings-card" style="max-width:640px;margin:auto">
+        <h2>Ánh xạ chức năng sang phím Windows</h2>
+        <p class="tiny">Phím gán chỉ gửi khi đúng cửa sổ game đang được chọn trên PC. Với vJoy 70 nút, nên để "vJoy / không gán phím" rồi gán trực tiếp trong game.</p>
+        <div class="two-col-mini">
+          <label>Chức năng trên điện thoại<select id="binding-action"></select></label>
+          <label>Phím hoặc đầu ra phụ<select id="binding-key"></select></label>
+        </div>
+        <button id="save-binding" class="primary wide" style="margin-top:10px">💾 Lưu ánh xạ vào hồ sơ</button>
+        <p id="binding-status" class="tiny" style="margin-top:6px"></p>
       </article>
-      <article class="card settings-card"><h2>Cảm giác điều khiển</h2>
-        <label>Góc quay lock-to-lock <output id="range-label">360°</output><input id="range" type="range" min="90" max="1080" step="30" value="360"></label>
-        <label>Deadzone vô-lăng <output id="deadzone-label">3%</output><input id="deadzone" type="range" min="0" max="20" value="3"></label>
-        <label>Độ nhạy <output id="curve-label">1.0</output><input id="curve" type="range" min="0.5" max="2.5" step="0.1" value="1"></label>
-        <label>Trả lái <output id="spring-label">400 ms</output><input id="spring" type="range" min="100" max="1200" step="50" value="400"></label>
-        <label>Ngưỡng nút côn <output id="clutch-threshold-label">50%</output><input id="clutch-threshold" type="range" min="10" max="90" value="50"></label>
-        <label>Vị trí vô-lăng<select id="layout"><option value="left">Bên trái</option><option value="right">Bên phải</option></select></label>
-        <label>Tần số yêu cầu<select id="rate"><option value="60">60 Hz</option><option value="120">120 Hz · phụ thuộc màn hình</option></select></label>
-        <button id="reset-settings">Khôi phục cảm giác mặc định</button>
-        <p class="tiny" style="margin-top: 6px; line-height: 1.4; color: var(--accent);">💡 <strong>Đồng bộ vô-lăng 1:1 với game:</strong> Chỉnh Deadzone = 0 và Độ phi tuyến tính (Non-linearity) = 0 trong cài đặt Controls của game (ETS2 / Forza / BeamNG) để bánh lái trong game xoay đồng bộ chính xác theo điện thoại.</p>
+    </div>
+
+    <!-- Tab 4: Network & USB -->
+    <div class="setup-pane" data-setup-panel="network" hidden>
+      <article class="card settings-card" style="max-width:640px;margin:auto">
+        <h2>Kết nối Wi‑Fi &amp; Cáp USB Tethering</h2>
+        <ol>
+          <li>Cắm cáp truyền dữ liệu từ điện thoại vào PC Windows.</li>
+          <li>Android: bật <strong>USB tethering</strong>. iPhone: bật <strong>Personal Hotspot</strong> và Tin cậy máy tính.</li>
+          <li>Mở địa chỉ mạng ưu tiên bên dưới hoặc bấm Đổi mã PIN để ghép lại.</li>
+        </ol>
+        <div id="networks"></div>
+        <p id="transport" class="tiny">Đang sử dụng kết nối mạng nội bộ hiện tại.</p>
+        <button type="button" id="setup-open-connect" class="wide" style="margin-top:8px">🔗 Mở hộp thoại Ghép đôi / Đổi PIN</button>
       </article>
-      <article class="card settings-card"><h2>Ánh xạ chức năng</h2><p class="tiny">Ánh xạ phím chỉ gửi khi đúng game đang ở cửa sổ chính. Với vJoy, gán nút tương ứng trong game.</p>
-        <label>Chức năng<select id="binding-action"></select></label><label>Đầu ra phụ<select id="binding-key"></select></label>
-        <button id="save-binding" class="wide">Lưu ánh xạ vào profile</button>
-        <div class="button-row"><button id="export-profile">Xuất profile</button><label class="file-button">Nhập profile<input id="import-profile" type="file" accept=".json" hidden></label></div>
-        <p id="binding-status" class="tiny"></p>
-      </article>
-      <article class="card settings-card"><h2>Kết nối bằng cáp USB</h2><ol><li>Cắm cáp dữ liệu điện thoại vào máy tính.</li><li>Android: bật USB tethering. iPhone: bật Personal Hotspot và tin cậy máy tính.</li><li>Mở địa chỉ Receiver ứng với adapter USB bên dưới.</li></ol><div id="networks"></div><p id="transport" class="tiny">Đường truyền chưa được xác minh.</p><p class="tiny">USB riêng không dùng tethering chưa được triển khai.</p></article>
     </div>
   </section>
 </main>
-<footer><span id="output-state">OUTPUT · CHƯA SẴN SÀNG</span><span id="diagnostics">0 Hz · 0 gói được nhận</span><span>WHEEL / 2.1</span></footer>
+<footer><span id="output-state">Đầu ra: Đang khởi tạo</span><span id="diagnostics">0 Hz · 0 gói</span><span>WHEEL RECEIVER</span></footer>
 </div>
-<dialog id="connect-dialog"><form id="connect-form"><h2>Kết nối Receiver</h2><p>Mở Wheel Receiver trên PC, dùng cùng mạng Wi‑Fi hoặc mạng USB.</p><label>Địa chỉ Receiver<input id="receiver-host" placeholder="192.168.1.10:32178" autocomplete="off"></label><label>Mã PIN 6 số<input id="pair-pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label><p id="pair-feedback" role="status"></p><div class="button-row"><button type="button" id="connect-close">Đóng</button><button type="submit" class="primary">Ghép đôi</button></div></form></dialog>
-<script type="module" src="src/app.js?v=47"></script>
+<dialog id="connect-dialog"><form id="connect-form"><h2>Kết nối máy tính</h2><p>Dùng chung Wi‑Fi thường (tránh mạng có chữ <strong>5G</strong> ở cuối) hoặc cắm cáp USB.</p><label>Địa chỉ máy tính<input id="receiver-host" placeholder="192.168.1.10:32178" autocomplete="off"></label><label>Mã PIN 6 số<input id="pair-pin" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code"></label><p id="pair-feedback" role="status"></p><div class="button-row"><button type="button" id="connect-close">Đóng</button><button type="submit" class="primary">Ghép đôi</button></div></form></dialog>
+<script type="module" src="src/app.js?v=59"></script>
 </body></html>

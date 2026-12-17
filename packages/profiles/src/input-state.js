@@ -33,7 +33,17 @@ const PRIMARY_BUTTON_MAP = {
   park: BUTTONS.DPAD_UP,
   reverse: BUTTONS.DPAD_DOWN,
   neutral: BUTTONS.DPAD_LEFT,
-  drive: BUTTONS.DPAD_RIGHT
+  drive: BUTTONS.DPAD_RIGHT,
+  xboxA: BUTTONS.A,
+  xboxB: BUTTONS.B,
+  xboxX: BUTTONS.X,
+  xboxY: BUTTONS.Y,
+  xboxLB: BUTTONS.LB,
+  xboxRB: BUTTONS.RB,
+  xboxStart: BUTTONS.START,
+  xboxBack: BUTTONS.BACK,
+  xboxL3: BUTTONS.L3,
+  xboxR3: BUTTONS.R3
 };
 
 /**
@@ -391,6 +401,11 @@ export class InputState {
         if (gIdx >= 0) extended |= (1n << BigInt(gIdx));
       }
     }
+
+    // Preserve explicit direct Xbox gamepad buttons even when AT/MT blocks clutch/shift actions
+    if (active.has('xboxLB')) buttons |= BUTTONS.LB;
+    if (active.has('xboxB')) buttons |= BUTTONS.B;
+    if (active.has('xboxX')) buttons |= BUTTONS.X;
 
     return { extended, buttons, active, pulseIds: activePulseIds, sessionEpoch: this.sessionEpoch };
   }

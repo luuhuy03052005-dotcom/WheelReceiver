@@ -31,16 +31,7 @@ export function installViewportLock(win=window,doc=document){
   };
   const schedule=()=>{if(!frame)frame=win.requestAnimationFrame(update);};
   const preventGesture=event=>event.preventDefault();
-  const preventMultiTouch=event=>{if(event.touches&&event.touches.length>1)event.preventDefault();};
-  
-  let lastTouchEnd=0;
-  const preventDoubleTap=event=>{
-    const now=Date.now();
-    if(now-lastTouchEnd<=300){
-      event.preventDefault();
-    }
-    lastTouchEnd=now;
-  };
+  const preventPinchMove=event=>{if(event.touches&&event.touches.length>1)event.preventDefault();};
 
   const preventCtrlWheel=event=>{
     if(event.ctrlKey)event.preventDefault();
@@ -62,9 +53,7 @@ export function installViewportLock(win=window,doc=document){
   doc.addEventListener('gesturestart',preventGesture,{passive:false});
   doc.addEventListener('gesturechange',preventGesture,{passive:false});
   doc.addEventListener('gestureend',preventGesture,{passive:false});
-  doc.addEventListener('touchstart',preventMultiTouch,{passive:false});
-  doc.addEventListener('touchmove',preventMultiTouch,{passive:false});
-  doc.addEventListener('touchend',preventDoubleTap,{passive:false});
+  doc.addEventListener('touchmove',preventPinchMove,{passive:false});
   doc.addEventListener('dblclick',preventGesture,{passive:false});
   doc.addEventListener('wheel',preventCtrlWheel,{passive:false});
 
@@ -77,9 +66,7 @@ export function installViewportLock(win=window,doc=document){
     doc.removeEventListener('gesturestart',preventGesture);
     doc.removeEventListener('gesturechange',preventGesture);
     doc.removeEventListener('gestureend',preventGesture);
-    doc.removeEventListener('touchstart',preventMultiTouch);
-    doc.removeEventListener('touchmove',preventMultiTouch);
-    doc.removeEventListener('touchend',preventDoubleTap);
+    doc.removeEventListener('touchmove',preventPinchMove);
     doc.removeEventListener('dblclick',preventGesture);
     doc.removeEventListener('wheel',preventCtrlWheel);
   };

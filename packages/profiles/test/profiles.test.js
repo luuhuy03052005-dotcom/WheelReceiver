@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {ACTIONS,createProfile,detectGame,supportsAction,DEFAULT_KEYS} from '../src/index.js';
+import {ACTIONS,createProfile,detectGame,supportsAction,DEFAULT_KEYS,CONTROL_SETTING_DEFINITIONS,CONTROL_SETTING_SCHEMA,DEFAULT_CONTROL_SETTINGS,validateControlSettings,formatControlSettingValue} from '../src/index.js';
 import {InputState} from '../src/input-state.js';
 import {RuntimeManager,networkChoices} from '../../../apps/gateway/src/runtime.js';
 test('vehicle catalogue has stable unique controls including every lighting group',()=>{
@@ -152,5 +152,68 @@ test('InputState: parkingBrake does not duplicate HANDBRAKE button mask and D-pa
  const s3=input.snapshot(200);
  assert.equal(s3.buttons & 0x0002,0x0002,'dpadDown should set DPAD_DOWN mask');
  input.release('dpadDown');
+});
+
+test('InputState: direct Xbox Start/Back/L3/R3 and AT preservation of explicit xboxB/xboxX/xboxLB',()=>{
+ const input=new InputState();
+ input.setMode('AT');
+ input.press('xboxStart',0);
+ input.press('xboxBack',0);
+ input.press('xboxL3',0);
+ input.press('xboxR3',0);
+ input.press('xboxB',0);
+ input.press('xboxLB',0);
+ const s=input.snapshot(10,'AT');
+ assert.equal(s.buttons & 0x0010,0x0010);
+ assert.equal(s.buttons & 0x0020,0x0020);
+ assert.equal(s.buttons & 0x0040,0x0040);
+ assert.equal(s.buttons & 0x0080,0x0080);
+ assert.equal(s.buttons & 0x2000,0x2000);
+ assert.equal(s.buttons & 0x0100,0x0100);
+});
+
+test('Shared control settings schema validates bounds uniformly without duplication',()=>{
+ assert.equal(CONTROL_SETTING_DEFINITIONS.length,16);
+ for(const def of CONTROL_SETTING_DEFINITIONS){
+  assert.ok(CONTROL_SETTING_SCHEMA[def.key],'schema lookup must exist');
+  assert.equal(DEFAULT_CONTROL_SETTINGS[def.key],def.defaultValue);
+ }
+ const normalized=validateControlSettings({
+  steeringRangeDeg:9999,
+  steeringDeadzone:-1,
+  steeringOutside:0.2,
+  steeringCurve:1.34,
+  autoCenterMs:50,
+  steeringInputMode:'bogus',
+  buttonSteerRampMs:900,
+  steeringInvert:true,
+  pedalDeadzone:0.9,
+  pedalOutside:0.1,
+  pedalCurve:3.5,
+  clutchThreshold:0.01,
+  wheelLayout:'invalid',
+  sendRateHz:999,
+  hapticEnabled:'bad',
+  showButtonHints:false
+ });
+ assert.equal(normalized.steeringRangeDeg,1080);
+ assert.equal(normalized.steeringDeadzone,0);
+ assert.equal(normalized.steeringOutside,0.5);
+ assert.equal(normalized.steeringCurve,1.3);
+ assert.equal(normalized.autoCenterMs,100);
+ assert.equal(normalized.steeringInputMode,'wheel');
+ assert.equal(normalized.buttonSteerRampMs,400);
+ assert.equal(normalized.steeringInvert,true);
+ assert.equal(normalized.pedalDeadzone,0.2);
+ assert.equal(normalized.pedalOutside,0.6);
+ assert.equal(normalized.pedalCurve,2.5);
+ assert.equal(normalized.clutchThreshold,0.1);
+ assert.equal(normalized.wheelLayout,'left');
+ assert.equal(normalized.sendRateHz,60);
+ assert.equal(normalized.hapticEnabled,true);
+ assert.equal(normalized.showButtonHints,false);
+ assert.equal(formatControlSettingValue('steeringRangeDeg',720),'720°');
+ assert.equal(formatControlSettingValue('steeringDeadzone',0.05),'5%');
+ assert.equal(formatControlSettingValue('steeringOutside',0.7),'70%');
 });
 

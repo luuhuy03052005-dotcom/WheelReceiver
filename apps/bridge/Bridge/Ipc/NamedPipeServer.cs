@@ -41,12 +41,16 @@ public sealed class NamedPipeServer : IDisposable
                     bool report=false;ControllerState? applied=null;
                     lock(_watchdog.SyncRoot){
                         if(buffer[0]==0x1f && buffer.AsSpan(1).IndexOfAnyExcept((byte)0)<0){assembler.Reset();_watchdog.Reset();_adapter.ResetToNeutral();report=true;}
+                        else if(buffer[0]==0x15 && buffer[1] is 1 or 2 && buffer[2]==1 && buffer[3]==0 && _adapter is RoutedGamepadAdapter routerPid){
+                            routerPid.TargetPid=BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(4,4));
+                        }
                         else if(buffer[0]==0x15 && buffer[1] is 1 or 2 && buffer[2]==0 && buffer[3]==0 && _adapter is RoutedGamepadAdapter router){
                             _watchdog.Reset();assembler.Reset();router.Configure(buffer[1]);
                             router.TargetPid=BinaryPrimitives.ReadUInt32LittleEndian(buffer.AsSpan(4,4));report=true;
                         }
                         else if(buffer[0]==0x14 && buffer[1]<64 && buffer.AsSpan(3).IndexOfAnyExcept((byte)0)<0 && _adapter is RoutedGamepadAdapter binding){
-                            _watchdog.Reset();assembler.Reset();binding.Bind(buffer[1],buffer[2]);
+                            if(buffer[1]==0 || _watchdog.IsActive)_watchdog.Reset();
+                            assembler.Reset();binding.Bind(buffer[1],buffer[2]);
                             report=buffer[1]==63;
                         }
                         else if(assembler.Accept(buffer,out var state)){
@@ -54,7 +58,7 @@ public sealed class NamedPipeServer : IDisposable
                         }
                     }
                     if(report)await Reply(pipe,Status(buffer[0]==0x14?"configured":"ready"),ct);
-                    else if(applied.HasValue && Environment.TickCount64-lastReport>=100){
+                    else if(applied.HasValue && Environment.TickCount64-lastReport>=500){
                         lastReport=Environment.TickCount64;await Reply(pipe,Status("state",applied),ct);
                     }
                 }

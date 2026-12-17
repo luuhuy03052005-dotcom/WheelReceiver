@@ -1,0 +1,47 @@
+:root {
+  --wheel-kit-accent: #00f59b;
+  --wheel-kit-accent-soft: rgba(0, 245, 155, 0.4);
+  --wheel-kit-surface: #11191a;
+  --wheel-kit-surface-strong: #172324;
+  --wheel-kit-text: #effff8;
+  --wheel-kit-muted: #88a49c;
+  --wheel-kit-disabled: 0.35;
+  --wheel-kit-touch-target: 44px;
+  --wheel-kit-state-transition: 140ms ease;
+}
+
+.wheel-kit-control {
+  min-width: var(--wheel-kit-touch-target);
+  min-height: var(--wheel-kit-touch-target);
+  color: var(--wheel-kit-text);
+  background: var(--wheel-kit-surface);
+  border: 1px solid rgba(145, 190, 177, 0.22);
+  border-radius: 12px;
+  transition: transform var(--wheel-kit-state-transition),
+    border-color var(--wheel-kit-state-transition),
+    box-shadow var(--wheel-kit-state-transition),
+    opacity var(--wheel-kit-state-transition);
+}
+
+.wheel-kit-control:hover,
+.wheel-kit-control:focus-visible {
+  border-color: var(--wheel-kit-accent);
+  box-shadow: 0 0 0 3px var(--wheel-kit-accent-soft);
+}
+
+.wheel-kit-control:active,
+.wheel-kit-control.is-pressed,
+.wheel-kit-control.is-active {
+  transform: translateY(1px);
+  border-color: var(--wheel-kit-accent);
+  box-shadow: 0 0 16px var(--wheel-kit-accent-soft);
+}
+
+.wheel-kit-control:disabled,
+.wheel-kit-control.is-disabled {
+  opacity: var(--wheel-kit-disabled);
+  pointer-events: none;
+}
+
+.wheel-kit-control.is-loading { cursor: progress; }
+.wheel-kit-control.is-error { border-color: #ff7d8d; }

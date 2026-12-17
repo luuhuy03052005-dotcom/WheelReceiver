@@ -45,14 +45,34 @@ public sealed class WindowsKeyboardSender : IKeyboardSender
 
 public sealed class WindowsForegroundProvider : IForegroundProvider
 {
+    private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
     [DllImport("user32.dll")] private static extern IntPtr GetForegroundWindow();
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr window, out uint pid);
+    [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr hWndParent, EnumWindowsProc lpEnumFunc, IntPtr lParam);
 
     public uint GetForegroundProcessId()
     {
         if (!OperatingSystem.IsWindows()) return 0;
         IntPtr hwnd = GetForegroundWindow();
+        if (hwnd == IntPtr.Zero) return 0;
         GetWindowThreadProcessId(hwnd, out uint pid);
+        if (pid == 0) return 0;
+        try
+        {
+            using var proc = System.Diagnostics.Process.GetProcessById((int)pid);
+            if (string.Equals(proc.ProcessName, "ApplicationFrameHost", StringComparison.OrdinalIgnoreCase))
+            {
+                uint childPid = pid;
+                EnumChildWindows(hwnd, (child, _) =>
+                {
+                    GetWindowThreadProcessId(child, out uint cpid);
+                    if (cpid != 0 && cpid != pid) { childPid = cpid; return false; }
+                    return true;
+                }, IntPtr.Zero);
+                return childPid;
+            }
+        }
+        catch { }
         return pid;
     }
 }
@@ -151,6 +171,9 @@ public sealed class RoutedGamepadAdapter : IGamepadAdapter
                 if ((CurrentState.Buttons & 0x0002) != 0) effectiveExtended |= (1UL << 6);
                 if ((CurrentState.Buttons & 0x0004) != 0) effectiveExtended |= (1UL << 9);
                 if ((CurrentState.Buttons & 0x0008) != 0) effectiveExtended |= (1UL << 8);
+                if ((CurrentState.Buttons & 0x0010) != 0) effectiveExtended |= (1UL << 62); // Start / pause
+                if ((CurrentState.Buttons & 0x0020) != 0) effectiveExtended |= (1UL << 63); // Back / resetVehicle
+                if ((CurrentState.Buttons & 0x0040) != 0) effectiveExtended |= (1UL << 25); // L3 / horn
 
                 bool stillNeeded = false;
                 for (int i = 0; i < 64; i++)
@@ -189,6 +212,9 @@ public sealed class RoutedGamepadAdapter : IGamepadAdapter
         if ((state.Buttons & 0x0002) != 0) effectiveExtended |= (1UL << 6);  // reverse
         if ((state.Buttons & 0x0004) != 0) effectiveExtended |= (1UL << 9);  // neutral
         if ((state.Buttons & 0x0008) != 0) effectiveExtended |= (1UL << 8);  // drive
+        if ((state.Buttons & 0x0010) != 0) effectiveExtended |= (1UL << 62); // Start / pause
+        if ((state.Buttons & 0x0020) != 0) effectiveExtended |= (1UL << 63); // Back / resetVehicle
+        if ((state.Buttons & 0x0040) != 0) effectiveExtended |= (1UL << 25); // L3 / horn
 
         bool focused = false;
         if (TargetPid != 0)
@@ -267,6 +293,9 @@ public sealed class RoutedGamepadAdapter : IGamepadAdapter
                 else if (i == 6) filteredButtons = (ushort)(filteredButtons & ~0x0002);  // reverse
                 else if (i == 9) filteredButtons = (ushort)(filteredButtons & ~0x0004);  // neutral
                 else if (i == 8) filteredButtons = (ushort)(filteredButtons & ~0x0008);  // drive
+                else if (i == 62) filteredButtons = (ushort)(filteredButtons & ~0x0010); // pause / Start
+                else if (i == 63) filteredButtons = (ushort)(filteredButtons & ~0x0020); // resetVehicle / Back
+                else if (i == 25) filteredButtons = (ushort)(filteredButtons & ~0x0040); // horn / L3
             }
             else
             {
@@ -280,6 +309,9 @@ public sealed class RoutedGamepadAdapter : IGamepadAdapter
                     else if (i == 6) filteredButtons |= 0x0002;
                     else if (i == 9) filteredButtons |= 0x0004;
                     else if (i == 8) filteredButtons |= 0x0008;
+                    else if (i == 62) filteredButtons |= 0x0010;
+                    else if (i == 63) filteredButtons |= 0x0020;
+                    else if (i == 25) filteredButtons |= 0x0040;
                 }
             }
         }

@@ -4,7 +4,9 @@ import {
   normalizeSteering,
   normalizePedal,
   AutoCenterSpring,
-  TransmissionController
+  TransmissionController,
+  TouchPointStabilizer,
+  ScalarTouchStabilizer
 } from '../src/index.js';
 import { BUTTONS } from '@lan-racing-wheel/protocol';
 
@@ -24,6 +26,14 @@ test('Steering Normalization - Deadzone, Limits & NaN Safety', () => {
   assert.equal(normalizeSteering(200, { maxAngleDeg: 180, deadzone: 0.03 }), 32767); // Clamped
   assert.equal(normalizeSteering(-180, { maxAngleDeg: 180, deadzone: 0.03 }), -32768);
   assert.equal(normalizeSteering(-200, { maxAngleDeg: 180, deadzone: 0.03 }), -32768); // Clamped
+
+  // Outside deadzone (upperSaturation = 0.7 -> turning 70% reaches full 100% steer)
+  assert.equal(normalizeSteering(126, { maxAngleDeg: 180, deadzone: 0, upperSaturation: 0.7 }), 32767);
+  assert.equal(normalizeSteering(-126, { maxAngleDeg: 180, deadzone: 0, upperSaturation: 0.7 }), -32768);
+
+  // Invert steering flips sign symmetrically
+  assert.equal(normalizeSteering(180, { maxAngleDeg: 180, deadzone: 0, invert: true }), -32768);
+  assert.equal(normalizeSteering(-180, { maxAngleDeg: 180, deadzone: 0, invert: true }), 32767);
 });
 
 test('Pedal Normalization - Deadzone, Saturation & NaN Safety', () => {
@@ -73,4 +83,35 @@ test('TransmissionController - Mode Switch, Clutch & Shift Pulse Latching', () =
 
   tx.setMode('AT');
   assert.equal(tx.getButtonMask(t0) & (BUTTONS.CLUTCH | BUTTONS.SHIFT_DOWN), 0);
+});
+
+test('TouchPointStabilizer & ScalarTouchStabilizer suppress USB electrical jitter while staying 1:1 on fast turns', () => {
+  const wheelFilter = new TouchPointStabilizer({ deadbandPx: 1.6, fastPx: 6.5 });
+  const init = wheelFilter.update(200, 150);
+  assert.deepEqual(init, { x: 200, y: 150, moved: true });
+
+  // Simulate 60 samples of capacitive USB charging buzz (+/- 1.3px oscillation) while holding finger still
+  for (let i = 0; i < 60; i++) {
+    const jitterX = 200 + (i % 2 === 0 ? 1.1 : -1.1);
+    const jitterY = 150 + (i % 3 === 0 ? 0.9 : -0.9);
+    const out = wheelFilter.update(jitterX, jitterY);
+    assert.equal(out.moved, false);
+    assert.equal(out.x, 200);
+    assert.equal(out.y, 150);
+  }
+
+  // Fast intentional steering move (>= 6.5px) tracks 1:1 immediately
+  const fast = wheelFilter.update(218, 154);
+  assert.equal(fast.moved, true);
+  assert.equal(fast.x, 218);
+  assert.equal(fast.y, 154);
+
+  // 1D pedal stabilizer suppresses idle jitter yet snaps cleanly to 0%/100% bounds
+  const pedalFilter = new ScalarTouchStabilizer({ deadbandPx: 1.5, fastPx: 6.0 });
+  assert.equal(pedalFilter.update(400), 400);
+  for (let i = 0; i < 20; i++) {
+    assert.equal(pedalFilter.update(400 + (i % 2 === 0 ? 1.2 : -1.2)), 400);
+  }
+  assert.equal(pedalFilter.update(415), 415);
+  assert.equal(pedalFilter.update(500, { edgeSnapHigh: 495 }), 500);
 });

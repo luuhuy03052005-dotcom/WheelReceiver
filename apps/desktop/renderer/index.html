@@ -1,103 +1,527 @@
-<!doctype html><html lang="vi"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;">
-<title>Wheel — Receiver</title><link rel="icon" type="image/png" href="icon.png"><link rel="stylesheet" href="style.css"></head><body>
-<header><div class="brand-wrap"><img src="logo.png" alt="Wheel Receiver" class="brand-logo"><div><h1>WHEEL <span>RECEIVER</span></h1><p>Trung tâm kết nối & điều khiển</p></div></div><div id="status">Đang khởi động…</div><button id="pause" class="danger">Tạm ngưng input</button></header>
-<main>
-<section class="card pairing"><h2>Kết nối điện thoại</h2><p>Điện thoại phải truy cập được cùng mạng với địa chỉ bên dưới. QR sẽ tự điền PIN và tự ghép đôi.</p><img id="qr" alt="Mã QR kết nối" width="240" height="240"><p id="network-status"></p><div id="pin">------</div><p id="expiry"></p><button id="url">Đang tìm địa chỉ mạng…</button><div class="row"><button id="open-controller">Mở thử trên PC</button><button id="refresh">Tạo PIN mới</button><button id="refresh-network">Làm mới USB/mạng</button></div><hr><label>Adapter mạng<select id="network"></select></label><p id="transport">Chưa xác minh đường truyền</p><details open><summary>Kết nối bằng cáp USB</summary><p id="usb-status">Đang kiểm tra adapter USB…</p><p><strong>Android:</strong> dùng cáp có truyền dữ liệu, mở USB settings và bật USB tethering. <strong>iPhone:</strong> bật Personal Hotspot, chọn Tin cậy máy tính và cài Apple Devices/iTunes nếu Windows chưa có driver.</p><p>USB‑A, USB‑C hay Lightning đều dùng được nếu cáp có dây dữ liệu và Windows tạo adapter mạng. Cáp chỉ sạc không thể mở trang điều khiển.</p></details></section>
-<section class="card"><h2>Game & profile</h2><p id="game-detected">Chưa nhận diện game</p><label>Lựa chọn<select id="selection"><option value="auto">Auto · nhận diện game</option><option value="manual">Thủ công · khóa profile</option></select></label><label>Game<select id="game"></select></label><label>Hộp số<select id="mode"><option value="AT">Tự động</option><option value="MT">Số tay tuần tự</option><option value="MTC">Số tay + côn</option><option value="H">H-pattern + côn</option></select></label><label>Đầu ra<select id="backend"><option value="xinput">XInput</option><option value="vjoy">vJoy</option></select></label><button id="apply" class="primary">Áp dụng ở trạng thái neutral</button><button id="pending" hidden>Áp dụng profile được nhận diện</button><p id="profile-info"></p><hr><h2>Input gửi tới bridge</h2><div id="input">Vô-lăng 0 · Ga 0% · Phanh 0%</div><p>Không phải telemetry tốc độ/RPM của game.</p></section>
-<section class="card wide test-panel" id="test-panel">
-  <div class="test-header">
-    <div>
-      <h2>Bảng kiểm tra nút & tín hiệu (Live Input Test)</h2>
-      <p>Kiểm tra độ nhạy và tín hiệu thời gian thực từ vô-lăng, bàn đạp ga/phanh/côn, lẫy số, D-pad và các nút chức năng xe.</p>
-    </div>
-    <div class="test-badges">
-      <span id="test-signal-status" class="test-badge badge-idle">Chờ tín hiệu</span>
-      <span id="test-mode-badge" class="test-badge badge-mode">Chế độ: AT</span>
-      <div class="gear-badge-wrap">
-        <span class="gear-sub">CẤP SỐ</span>
-        <div id="test-gear-badge" class="test-gear-badge">N</div>
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;">
+  <title>Wheel Receiver</title>
+  <link rel="icon" type="image/png" href="icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Top Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <img src="logo.png" alt="Wheel Receiver" class="brand-logo">
+      <div class="brand-text">
+        <h1>WHEEL RECEIVER</h1>
+        <span>Kết nối vô-lăng &amp; tay cầm trên PC</span>
       </div>
+    </div>
+
+    <nav class="tabs" role="tablist" aria-label="Điều hướng chính">
+      <button type="button" class="tab active" role="tab" aria-selected="true" data-tab="connect">Kết nối</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="control">Cấu hình Game &amp; Kiểm tra</button>
+      <button type="button" class="tab" role="tab" aria-selected="false" data-tab="drivers">Driver &amp; Hệ thống <span id="driver-tab-dot" class="tab-alert" hidden>!</span></button>
+    </nav>
+
+    <div class="topbar-right">
+      <div id="conn-pill" class="conn-pill disconnected" title="Trạng thái kết nối từ điện thoại tới Wheel Receiver">
+        <span class="conn-dot"></span>
+        <span id="conn-text">Chưa có máy kết nối</span>
+      </div>
+      <div id="status" class="status-text">Đang khởi động…</div>
+      <button type="button" id="toggle-compact" class="btn btn-sm" title="Thu gọn cửa sổ thành thanh theo dõi nhỏ">Thu gọn</button>
+      <button type="button" id="hide-tray" class="btn btn-sm" title="Thu nhỏ xuống khay hệ thống (vẫn giữ kết nối)">Ẩn khay</button>
+      <button type="button" id="pause" class="btn danger btn-sm">Tạm dừng</button>
+    </div>
+  </header>
+
+  <!-- Compact Mini HUD Mode -->
+  <section id="mini-hud" class="mini-hud" hidden>
+    <div class="mini-head">
+      <div id="mini-conn-pill" class="conn-pill disconnected">
+        <span class="conn-dot"></span>
+        <span id="mini-conn-text">Chưa có máy kết nối</span>
+      </div>
+      <div class="mini-head-actions">
+        <button type="button" id="mini-pin" class="btn btn-sm" title="Ghim nổi trên cửa sổ Game">Ghim</button>
+        <button type="button" id="mini-tray" class="btn btn-sm" title="Ẩn xuống khay hệ thống">Khay</button>
+        <button type="button" id="mini-expand" class="btn primary btn-sm">Mở rộng</button>
+      </div>
+    </div>
+    <div class="mini-meta">
+      <strong id="mini-profile">Game tùy chỉnh · Xbox · 900°</strong>
+      <span id="mini-game-state" class="mono muted">Chưa phát hiện game</span>
+    </div>
+    <div class="mini-meters">
+      <div class="mini-meter">
+        <span class="mono">Lái <b id="mini-val-steer">0°</b></span>
+        <div class="track steer-track"><div class="track-mid"></div><div id="mini-bar-steer" class="fill fill-steer"></div></div>
+      </div>
+      <div class="mini-meter">
+        <span class="mono">Ga <b id="mini-val-throttle">0%</b></span>
+        <div class="track"><div id="mini-bar-throttle" class="fill fill-throttle"></div></div>
+      </div>
+      <div class="mini-meter">
+        <span class="mono">Phanh <b id="mini-val-brake">0%</b></span>
+        <div class="track"><div id="mini-bar-brake" class="fill fill-brake"></div></div>
+      </div>
+      <span class="state-tag accent mini-gear">Số: <strong id="mini-gear">N</strong></span>
+    </div>
+    <div class="mini-foot">
+      <select id="mini-game" class="select select-sm" aria-label="Đổi nhanh hồ sơ game"></select>
+      <button type="button" id="mini-pause" class="btn danger btn-sm">Tạm dừng</button>
+    </div>
+  </section>
+
+  <!-- Global Status Message Strip -->
+  <div id="message-bar" class="message-bar" hidden>
+    <span id="message" role="status"></span>
+    <button type="button" id="message-close" class="btn-inline" aria-label="Đóng thông báo">✕</button>
+  </div>
+
+  <!-- Non-blocking Reminder Strip when user temporarily closes the Driver Setup Dialog -->
+  <div id="driver-warn-bar" class="driver-warn-bar" hidden>
+    <span id="driver-warn-text">Driver điều khiển chưa đạt chuẩn để sử dụng ổn định trong game.</span>
+    <div class="driver-warn-actions">
+      <button type="button" id="driver-warn-reopen" class="btn btn-sm primary">Thiết lập ngay</button>
+      <button type="button" id="driver-warn-tab" class="btn btn-sm">Mở mục Driver</button>
     </div>
   </div>
 
-  <div class="test-grid">
-    <div class="test-card-inner">
-      <div class="test-card-title">BÀN ĐẠP & VÔ-LĂNG</div>
-      <div class="telemetry-list">
-        <div class="telemetry-row">
-          <div class="telemetry-info"><span>Vô-lăng</span><strong id="val-steer">0 (0.0°)</strong></div>
-          <div class="meter-track steer-track">
-            <div class="steer-center"></div>
-            <div id="bar-steer" class="meter-fill steer-fill"></div>
-          </div>
+  <!-- Forced Software Update Gate (locks driving when a mandatory update is published) -->
+  <section id="update-gate" class="update-gate" role="alertdialog" aria-modal="true" aria-labelledby="update-gate-title" hidden>
+    <div class="update-gate-box">
+      <div class="gate-head">
+        <div>
+          <span id="update-gate-tag" class="gate-tag accent">CẬP NHẬT PHẦN MỀM BẮT BUỘC</span>
+          <h2 id="update-gate-title">Có phiên bản Wheel Receiver mới</h2>
         </div>
-        <div class="telemetry-row">
-          <div class="telemetry-info"><span>Ga (Throttle)</span><strong id="val-throttle">0%</strong></div>
-          <div class="meter-track"><div id="bar-throttle" class="meter-fill throttle-fill"></div></div>
+        <button type="button" id="update-gate-close" class="gate-close-btn" title="Đóng" aria-label="Đóng" hidden>✕</button>
+      </div>
+      <div id="update-gate-versions" class="update-version-row mono">Phiên bản hiện tại: v1.0.0 → Phiên bản mới: v1.0.1</div>
+      <ul id="update-gate-notes" class="update-notes" hidden></ul>
+      <p id="update-gate-desc" class="gate-hint">
+        Vui lòng cập nhật lên phiên bản mới nhất để tiếp tục sử dụng. Quá trình cập nhật diễn ra tự động và giữ nguyên toàn bộ hồ sơ game của bạn.
+      </p>
+      <div id="update-progress-wrap" class="update-progress-wrap" hidden>
+        <div class="meter-head">
+          <span id="update-progress-text">Đang tải bản cập nhật…</span>
+          <strong id="update-progress-pct" class="mono">0%</strong>
         </div>
-        <div class="telemetry-row">
-          <div class="telemetry-info"><span>Phanh (Brake)</span><strong id="val-brake">0%</strong></div>
-          <div class="meter-track"><div id="bar-brake" class="meter-fill brake-fill"></div></div>
-        </div>
-        <div class="telemetry-row">
-          <div class="telemetry-info"><span>Côn (Clutch)</span><strong id="val-clutch">0%</strong></div>
-          <div class="meter-track"><div id="bar-clutch" class="meter-fill clutch-fill"></div></div>
-        </div>
+        <div class="track"><div id="update-progress-bar" class="fill fill-throttle"></div></div>
+      </div>
+      <div id="update-gate-error" class="progress-line error" hidden></div>
+      <div class="gate-actions">
+        <button type="button" id="update-download-btn" class="btn primary">Tải &amp; cập nhật ngay</button>
+        <button type="button" id="update-install-btn" class="btn primary" hidden>Cài đặt &amp; khởi động lại ngay</button>
+        <button type="button" id="update-retry-btn" class="btn" hidden>Thử lại</button>
+        <button type="button" id="update-later-btn" class="btn-link" hidden>Để sau</button>
+        <button type="button" id="update-quit-btn" class="btn danger">Thoát ứng dụng</button>
       </div>
     </div>
+  </section>
 
-    <div class="test-card-inner">
-      <div class="test-card-title">NÚT ĐIỀU KHIỂN CHÍNH & LẪY SỐ</div>
-      <div class="primary-btns-grid">
-        <div class="tbtn" id="tbtn-a"><span class="tbtn-k">A</span><span class="tbtn-n">Phanh tay</span></div>
-        <div class="tbtn" id="tbtn-b"><span class="tbtn-k">B</span><span class="tbtn-n">Lên số / Paddle R</span></div>
-        <div class="tbtn" id="tbtn-x"><span class="tbtn-k">X</span><span class="tbtn-n">Xuống số / Paddle L</span></div>
-        <div class="tbtn" id="tbtn-y"><span class="tbtn-k">Y</span><span class="tbtn-n">Nitro / Boost</span></div>
-        <div class="tbtn" id="tbtn-lb"><span class="tbtn-k">LB</span><span class="tbtn-n">Côn nhanh</span></div>
-        <div class="tbtn" id="tbtn-rb"><span class="tbtn-k">RB</span><span class="tbtn-n">Đổi camera</span></div>
+  <!-- Driver Setup Dialog -->
+  <section id="driver-gate" class="driver-gate" role="alertdialog" aria-labelledby="driver-gate-title" hidden>
+    <div class="driver-gate-box">
+      <div class="gate-head">
+        <div>
+          <span class="gate-tag">YÊU CẦU THIẾT LẬP DRIVER</span>
+          <h2 id="driver-gate-title">Driver điều khiển chưa đạt chuẩn</h2>
+        </div>
+        <button type="button" id="gate-close" class="gate-close-btn" title="Đóng tạm" aria-label="Đóng cửa sổ">✕</button>
       </div>
-
-      <div class="dpad-and-shifter">
-        <div class="dpad-section">
-          <div class="mini-label">D-PAD</div>
-          <div class="dpad-grid">
-            <div></div><div class="dpad-btn" id="tdpad-up">▲</div><div></div>
-            <div class="dpad-btn" id="tdpad-left">◀</div><div class="dpad-center">●</div><div class="dpad-btn" id="tdpad-right">▶</div>
-            <div></div><div class="dpad-btn" id="tdpad-down">▼</div><div></div>
-          </div>
-        </div>
-        <div class="shifter-section">
-          <div class="mini-label">CỬA SỐ (H-SHIFTER / AT)</div>
-          <div class="gates-row" id="h-gates-row">
-            <span class="gate-pill" id="tgate-r">R</span>
-            <span class="gate-pill" id="tgate-1">1</span>
-            <span class="gate-pill" id="tgate-2">2</span>
-            <span class="gate-pill" id="tgate-3">3</span>
-            <span class="gate-pill" id="tgate-4">4</span>
-            <span class="gate-pill" id="tgate-5">5</span>
-            <span class="gate-pill" id="tgate-6">6</span>
-            <span class="gate-pill active" id="tgate-n">N</span>
-          </div>
-          <div class="gates-row" id="at-gates-row">
-            <span class="gate-pill" id="tat-p">P</span>
-            <span class="gate-pill" id="tat-r">R</span>
-            <span class="gate-pill active" id="tat-n">N</span>
-            <span class="gate-pill" id="tat-d">D</span>
-          </div>
-        </div>
+      <ul id="driver-gate-reasons" class="gate-reasons"></ul>
+      <p class="gate-hint">
+        Vui lòng áp dụng cấu hình chuẩn (4 trục X, Y, Z, Rx · 70 nút) hoặc cài đặt lại driver để vô-lăng ảo hoạt động chính xác trong game.
+      </p>
+      <div id="driver-gate-progress" class="progress-line" hidden></div>
+      <div id="driver-gate-error" class="progress-line error" hidden></div>
+      <div class="gate-actions">
+        <button type="button" id="gate-autofix" class="btn primary">Áp dụng cấu hình chuẩn</button>
+        <button type="button" id="gate-overwrite" class="btn">Cài đặt lại Driver</button>
+        <button type="button" id="gate-open-conf" class="btn">Mở công cụ cấu hình vJoy</button>
+        <button type="button" id="gate-recheck" class="btn">Kiểm tra lại</button>
+        <button type="button" id="gate-switch-xinput" class="btn-link" hidden>Chuyển sang tay cầm Xbox (XInput)</button>
+        <button type="button" id="gate-dismiss" class="btn-link">Đóng tạm</button>
       </div>
     </div>
-  </div>
+  </section>
 
-  <div class="test-aux-wrap">
-    <div class="aux-title-bar">
-      <div class="test-card-title">CHỨC NĂNG MỞ RỘNG & TIỆN ÍCH CABIN (EXTENDED)</div>
-      <div class="last-action-indicator" id="test-last-action">Thao tác gần nhất: Chưa có</div>
-    </div>
-    <div class="aux-chips-grid" id="aux-chips-container"></div>
-  </div>
-</section>
-<section class="card wide"><h2>Thiết bị tin cậy</h2><div id="devices">Chưa ghép đôi thiết bị.</div><hr><div class="row"><button id="restart">Khởi động lại bridge</button><button id="firewall">Thiết lập firewall LAN</button></div><p id="message" role="status"></p></section>
-<details class="card wide"><summary>Chẩn đoán</summary><pre id="logs"></pre></details>
-</main><script type="module" src="app.js"></script></body></html>
+  <main class="workspace">
+    <!-- TAB 1: KẾT NỐI -->
+    <section id="tab-connect" class="tab-panel active">
+      <div class="split-2">
+        <!-- Left: QR & PIN -->
+        <div class="pane pane-left">
+          <div class="section-head">
+            <h2>Ghép đôi điện thoại</h2>
+            <span id="expiry" class="mono muted">PIN còn -- giây</span>
+          </div>
+
+          <div class="qr-row">
+            <div class="qr-frame">
+              <img id="qr" alt="Mã QR kết nối" width="210" height="210">
+            </div>
+            <div class="pin-block">
+              <span class="field-label">MÃ PIN 6 SỐ</span>
+              <div id="pin" class="pin-code">------</div>
+              <span class="field-label">ĐỊA CHỈ KẾT NỐI (BẤM ĐỂ SAO CHÉP)</span>
+              <button type="button" id="url" class="url-copy" title="Sao chép địa chỉ">Đang tìm địa chỉ mạng…</button>
+              <div class="btn-row">
+                <button type="button" id="open-controller" class="btn">Mở giao diện trên máy tính</button>
+                <button type="button" id="refresh" class="btn">Tạo mã PIN mới</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="notice-required">
+            <strong>Lưu ý bắt buộc để kết nối:</strong>
+            <ul>
+              <li>Máy tính và điện thoại <strong>bắt buộc phải kết nối chung một mạng Wi-Fi</strong> (hoặc cắm cáp USB truyền dữ liệu và bật <strong>USB Tethering</strong>).</li>
+              <li><strong>Không sử dụng mạng Wi-Fi có chữ 5G ở đằng sau</strong> vì nhiều bộ phát sẽ chặn kết nối giữa hai máy; hãy chọn Wi-Fi thường (2.4GHz) hoặc cắm cáp USB.</li>
+              <li>Nếu đã chung mạng mà chưa kết nối được: hãy <strong>tắt rồi mở lại Wi-Fi trên cả máy tính lẫn điện thoại</strong>, sau đó <strong>tắt và mở lại ứng dụng Wheel Receiver</strong>.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Right: Wi-Fi Switcher & Network Adapter -->
+        <div class="pane pane-right">
+          <div class="section-head">
+            <h2>Chuyển mạng Wi-Fi</h2>
+            <span id="wifi-current-badge" class="mono muted">Đang kiểm tra…</span>
+          </div>
+
+          <div class="field-group">
+            <label for="wifi-select" class="field-label">Chọn mạng Wi-Fi đã lưu trên máy tính</label>
+            <div class="inline-control">
+              <select id="wifi-select" class="select"></select>
+              <button type="button" id="wifi-connect" class="btn primary">Chuyển Wi-Fi</button>
+              <button type="button" id="wifi-refresh" class="btn">Quét lại</button>
+            </div>
+            <div class="sub-actions">
+              <span class="muted">Mạng mới chưa từng lưu mật khẩu?</span>
+              <button type="button" id="wifi-settings" class="btn-link">Mở cài đặt Wi-Fi Windows</button>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="section-head">
+            <h2>Mạng kết nối dùng cho mã QR</h2>
+            <button type="button" id="refresh-network" class="btn btn-sm">Làm mới kết nối</button>
+          </div>
+
+          <div class="field-group">
+            <label for="network" class="field-label">Chọn đường truyền mạng (Ưu tiên Cáp USB &gt; Wi-Fi &gt; Dây LAN)</label>
+            <select id="network" class="select"></select>
+          </div>
+
+          <dl class="kv-list">
+            <dt>Địa chỉ kết nối</dt>
+            <dd id="network-status">Đang kiểm tra…</dd>
+            <dt>Trạng thái kết nối</dt>
+            <dd id="transport">Chưa có thiết bị kết nối</dd>
+            <dt>Kết nối cáp USB</dt>
+            <dd id="usb-status">Đang kiểm tra cáp USB…</dd>
+          </dl>
+
+          <details class="flat-details">
+            <summary>Hướng dẫn kết nối bằng cáp USB Tethering (độ trễ thấp nhất)</summary>
+            <p><strong>Android:</strong> Cắm cáp có truyền dữ liệu, mở Cài đặt USB và bật <em>USB tethering (Chia sẻ mạng qua USB)</em>.</p>
+            <p><strong>iPhone:</strong> Cắm cáp, chọn <em>Tin cậy máy tính</em>, bật <em>Personal Hotspot</em> (cần cài Apple Devices hoặc iTunes nếu Windows chưa có driver).</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: CẤU HÌNH GAME & KIỂM TRA -->
+    <section id="tab-control" class="tab-panel" hidden>
+      <div class="section-head">
+        <h2>Hồ sơ Game &amp; Đầu ra</h2>
+        <span id="game-detected" class="mono muted">Chưa phát hiện game đang mở</span>
+      </div>
+
+      <div class="control-bar">
+        <div class="field-col">
+          <label for="selection" class="field-label">Chế độ chọn hồ sơ</label>
+          <select id="selection" class="select">
+            <option value="auto">Tự động nhận diện game</option>
+            <option value="manual">Chọn thủ công</option>
+          </select>
+        </div>
+        <div class="field-col">
+          <label for="game" class="field-label">Game</label>
+          <select id="game" class="select"></select>
+        </div>
+        <div class="field-col">
+          <label for="mode" class="field-label">Hộp số</label>
+          <select id="mode" class="select"></select>
+        </div>
+        <div class="field-col">
+          <label for="backend" class="field-label">Chế độ đầu ra</label>
+          <select id="backend" class="select"></select>
+        </div>
+        <div class="field-col field-col-btn">
+          <button type="button" id="apply" class="btn primary">Áp dụng hồ sơ game</button>
+          <button type="button" id="pending" class="btn" hidden>Áp dụng game đang mở</button>
+        </div>
+      </div>
+
+      <div class="meta-strip">
+        <span id="profile-info" class="muted">Đang tải hồ sơ game…</span>
+        <span id="input" class="mono">Vô-lăng 0 · Ga 0% · Phanh 0%</span>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Unified Steering, Pedals & Controller Settings (Auto-synced with Phone) -->
+      <div class="section-head">
+        <div>
+          <h2>Cài đặt Vô-lăng &amp; Bàn đạp</h2>
+          <div class="muted small-note">Thay đổi được tự động lưu và đồng bộ ngay với điện thoại</div>
+        </div>
+        <div class="btn-row" style="margin-top:0;align-items:center">
+          <span id="ds-sync-badge" class="ds-sync-status">Tự động lưu</span>
+          <button type="button" id="ds-reset-all" class="btn btn-sm">Đặt lại mặc định</button>
+        </div>
+      </div>
+      <div id="desktop-settings-grid" class="ds-grid"></div>
+
+      <div class="divider"></div>
+
+      <!-- Live Input Test -->
+      <div class="section-head">
+        <h2>Kiểm tra tín hiệu điều khiển</h2>
+        <div class="inline-meta">
+          <span id="test-signal-status" class="state-tag">Đang chờ tín hiệu</span>
+          <span id="test-mode-badge" class="state-tag">Hộp số: AT</span>
+          <span class="state-tag accent">Số: <strong id="test-gear-badge">N</strong></span>
+        </div>
+      </div>
+
+      <div class="split-2">
+        <div class="pane pane-left">
+          <div class="sub-title">TRỤC ĐIỀU KHIỂN (VÔ-LĂNG &amp; BÀN ĐẠP)</div>
+          <div class="meters">
+            <div class="meter-item">
+              <div class="meter-head"><span>Vô-lăng</span><strong id="val-steer" class="mono">0 (0.0°)</strong></div>
+              <div class="track steer-track"><div class="track-mid"></div><div id="bar-steer" class="fill fill-steer"></div></div>
+            </div>
+            <div class="meter-item">
+              <div class="meter-head"><span>Ga</span><strong id="val-throttle" class="mono">0%</strong></div>
+              <div class="track"><div id="bar-throttle" class="fill fill-throttle"></div></div>
+            </div>
+            <div class="meter-item">
+              <div class="meter-head"><span>Phanh</span><strong id="val-brake" class="mono">0%</strong></div>
+              <div class="track"><div id="bar-brake" class="fill fill-brake"></div></div>
+            </div>
+            <div class="meter-item">
+              <div class="meter-head"><span>Côn</span><strong id="val-clutch" class="mono">0%</strong></div>
+              <div class="track"><div id="bar-clutch" class="fill fill-clutch"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pane pane-right">
+          <div class="sub-title">NÚT ĐIỀU KHIỂN CHÍNH, PHÍM HƯỚNG &amp; HỘP SỐ</div>
+          <div class="flat-btn-grid">
+            <div class="cell-btn" id="tbtn-a"><b>A</b><span>Phanh tay</span></div>
+            <div class="cell-btn" id="tbtn-b"><b>B</b><span>Lên số</span></div>
+            <div class="cell-btn" id="tbtn-x"><b>X</b><span>Xuống số</span></div>
+            <div class="cell-btn" id="tbtn-y"><b>Y</b><span>Nitro</span></div>
+            <div class="cell-btn" id="tbtn-lb"><b>LB</b><span>Côn nhanh</span></div>
+            <div class="cell-btn" id="tbtn-rb"><b>RB</b><span>Camera</span></div>
+            <div class="cell-btn" id="tbtn-start"><b>☰</b><span>Start / Menu</span></div>
+            <div class="cell-btn" id="tbtn-back"><b>⧉</b><span>Back / View</span></div>
+            <div class="cell-btn" id="tbtn-l3"><b>L3</b><span>Còi / Cần trái</span></div>
+            <div class="cell-btn" id="tbtn-r3"><b>R3</b><span>Cần phải</span></div>
+          </div>
+
+          <div class="dpad-gear-row">
+            <div>
+              <div class="sub-title">PHÍM HƯỚNG</div>
+              <div class="dpad-flat">
+                <div></div><div class="dpad-cell" id="tdpad-up">▲</div><div></div>
+                <div class="dpad-cell" id="tdpad-left">◀</div><div class="dpad-mid">·</div><div class="dpad-cell" id="tdpad-right">▶</div>
+                <div></div><div class="dpad-cell" id="tdpad-down">▼</div><div></div>
+              </div>
+            </div>
+            <div class="gates-col">
+              <div class="sub-title">VỊ TRÍ SỐ</div>
+              <div class="gates-row" id="h-gates-row">
+                <span class="gate-cell" id="tgate-r">R</span>
+                <span class="gate-cell" id="tgate-1">1</span>
+                <span class="gate-cell" id="tgate-2">2</span>
+                <span class="gate-cell" id="tgate-3">3</span>
+                <span class="gate-cell" id="tgate-4">4</span>
+                <span class="gate-cell" id="tgate-5">5</span>
+                <span class="gate-cell" id="tgate-6">6</span>
+                <span class="gate-cell active" id="tgate-n">N</span>
+              </div>
+              <div class="gates-row" id="at-gates-row">
+                <span class="gate-cell" id="tat-p">P</span>
+                <span class="gate-cell" id="tat-r">R</span>
+                <span class="gate-cell active" id="tat-n">N</span>
+                <span class="gate-cell" id="tat-d">D</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="aux-section">
+        <div class="section-head compact">
+          <span class="sub-title">CHỨC NĂNG CABIN &amp; XE TẢI</span>
+          <span id="test-last-action" class="mono muted">Thao tác gần nhất: Chưa có</span>
+        </div>
+        <div id="aux-chips-container" class="aux-grid"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DRIVER & HỆ THỐNG -->
+    <section id="tab-drivers" class="tab-panel" hidden>
+      <div class="section-head">
+        <h2>Quản lý Driver điều khiển ảo</h2>
+        <button type="button" id="drivers-refresh" class="btn btn-sm">Kiểm tra lại trạng thái</button>
+      </div>
+
+      <div id="driver-progress" class="progress-line" hidden></div>
+
+      <table class="flat-table">
+        <thead>
+          <tr>
+            <th>Driver</th>
+            <th>Trạng thái</th>
+            <th>Game hỗ trợ</th>
+            <th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>ViGEmBus (Tay cầm Xbox)</strong><div class="muted small-note">Giả lập tay cầm Xbox 360</div></td>
+            <td><span id="vigem-status" class="state-tag">Đang kiểm tra…</span></td>
+            <td class="muted">Forza Horizon/Motorsport, DiRT, WRC, F1 và game đua xe phổ thông. Hoạt động ngay sau khi cài đặt.</td>
+            <td class="td-actions">
+              <button type="button" id="install-vigem" class="btn primary btn-sm">Cài đặt ngay</button>
+            </td>
+          </tr>
+          <tr>
+            <td><strong>vJoy (Vô-lăng ảo 70 nút)</strong><div class="muted small-note">Giả lập vô-lăng &amp; hộp số H-pattern</div></td>
+            <td>
+              <span id="vjoy-status" class="state-tag">Đang kiểm tra…</span>
+              <div id="vjoy-detail" class="muted small-note"></div>
+            </td>
+            <td class="muted">Euro Truck Simulator 2, American Truck Simulator, BeamNG.drive, Assetto Corsa. Hỗ trợ 4 trục điều khiển và 70 nút chức năng.</td>
+            <td class="td-actions">
+              <button type="button" id="install-vjoy" class="btn primary btn-sm">Cài đặt ngay</button>
+              <button type="button" id="vjoy-apply-default" class="btn btn-sm">Áp dụng chuẩn</button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Advanced vJoy Configuration -->
+      <details class="flat-details" id="vjoy-advanced-panel">
+        <summary>Tùy chỉnh nâng cao cho vJoy (hoặc khôi phục về mặc định chuẩn)</summary>
+        <div class="adv-grid">
+          <div class="field-col">
+            <label for="vjoy-device-id" class="field-label">Thiết bị ảo (Device ID)</label>
+            <select id="vjoy-device-id" class="select">
+              <option value="1" selected>Thiết bị 1 (Mặc định)</option>
+              <option value="2">Thiết bị 2</option>
+              <option value="3">Thiết bị 3</option>
+              <option value="4">Thiết bị 4</option>
+            </select>
+          </div>
+          <div class="field-col">
+            <label for="vjoy-buttons" class="field-label">Số lượng nút</label>
+            <select id="vjoy-buttons" class="select">
+              <option value="70" selected>70 nút (Mặc định chuẩn)</option>
+              <option value="128">128 nút (Tối đa)</option>
+              <option value="32">32 nút</option>
+              <option value="16">16 nút</option>
+              <option value="8">8 nút (Cơ bản)</option>
+            </select>
+          </div>
+          <div class="field-col axes-col">
+            <span class="field-label">Các trục điều khiển</span>
+            <div class="check-row">
+              <label class="chk"><input type="checkbox" name="vjoy-axis" value="X" checked> X (Lái)</label>
+              <label class="chk"><input type="checkbox" name="vjoy-axis" value="Y" checked> Y (Ga)</label>
+              <label class="chk"><input type="checkbox" name="vjoy-axis" value="Z" checked> Z (Phanh)</label>
+              <label class="chk"><input type="checkbox" name="vjoy-axis" value="Rx" checked> Rx (Côn)</label>
+              <label class="chk"><input type="checkbox" name="vjoy-axis" value="Ry"> Ry</label>
+              <label class="chk"><input type="checkbox" name="vjoy-axis" value="Rz"> Rz</label>
+              <label class="chk"><input type="checkbox" name="vjoy-axis" value="Sl0"> Sl0</label>
+              <label class="chk"><input type="checkbox" name="vjoy-axis" value="Sl1"> Sl1</label>
+            </div>
+          </div>
+        </div>
+        <div class="btn-row">
+          <button type="button" id="vjoy-apply-custom" class="btn primary btn-sm">Áp dụng tùy chỉnh</button>
+          <button type="button" id="vjoy-reset-default" class="btn btn-sm">Khôi phục mặc định chuẩn (70 nút · X, Y, Z, Rx)</button>
+          <button type="button" id="vjoy-open-gui" class="btn btn-sm">Mở công cụ cấu hình vJoy</button>
+        </div>
+      </details>
+
+      <div class="divider"></div>
+
+      <div class="split-2">
+        <div class="pane pane-left">
+          <div class="section-head">
+            <h2>Thiết bị đã ghép đôi</h2>
+          </div>
+          <div id="devices" class="device-list">Chưa có thiết bị nào được ghép đôi.</div>
+        </div>
+
+        <div class="pane pane-right">
+          <div class="section-head">
+            <h2>Tường lửa mạng LAN &amp; Bộ điều khiển</h2>
+          </div>
+          <p class="muted">Nếu điện thoại đã kết nối chung Wi-Fi nhưng không mở được giao diện, hãy cấp quyền tường lửa mạng nội bộ hoặc khởi động lại bộ điều khiển ảo.</p>
+          <div class="btn-row">
+            <button type="button" id="firewall" class="btn">Cấp quyền tường lửa mạng LAN</button>
+            <button type="button" id="restart" class="btn">Khởi động lại bộ điều khiển</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="pane window-prefs-pane">
+        <div class="section-head">
+          <h2>Tùy chọn Cửa sổ &amp; Chạy nền</h2>
+          <div class="btn-row" style="margin-top:0">
+            <button type="button" id="sys-compact-btn" class="btn btn-sm">Thu gọn mini HUD</button>
+            <button type="button" id="sys-tray-btn" class="btn btn-sm">Ẩn xuống khay hệ thống</button>
+          </div>
+        </div>
+        <div class="check-row">
+          <label class="chk"><input type="checkbox" id="pref-minimize-tray" checked> Khi bấm đóng (✕) sẽ thu nhỏ xuống khay hệ thống (không làm mất kết nối điện thoại)</label>
+          <label class="chk"><input type="checkbox" id="pref-always-on-top"> Giữ cửa sổ Mini HUD luôn nổi trên game khi chọn Thu gọn</label>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="update-strip">
+        <div class="update-strip-info">
+          <strong>Cập nhật phần mềm</strong>
+          <span id="app-version-label" class="mono muted">Phiên bản v1.0.0</span>
+          <span id="update-status-badge" class="state-tag">Chưa kiểm tra</span>
+          <span id="update-status-text" class="muted"></span>
+        </div>
+        <div class="btn-row update-strip-actions">
+          <button type="button" id="check-update" class="btn btn-sm">Kiểm tra cập nhật</button>
+          <button type="button" id="open-update-gate" class="btn primary btn-sm" hidden>Cập nhật ngay</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>

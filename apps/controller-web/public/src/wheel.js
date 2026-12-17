@@ -1,17 +1,19 @@
-import {AutoCenterSpring} from './control-math.js';
+import {AutoCenterSpring, TouchPointStabilizer} from './control-math.js';
 import {assetManager} from './assets.js';
 
 export class SteeringWheel {
   constructor(canvas, options = {}) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d', { alpha: true, desynchronized: true });
+    this.ctx = canvas.getContext('2d', { alpha: true });
     this.currentAngle = 0;
     this.rawAngle = 0;
     this.lastDrawnAngle = null;
     this.pointerId = null;
     this.maxHalfAngle = (options.steeringRangeDeg || 900) / 2;
     this.spring = new AutoCenterSpring({ durationMs: options.autoCenterMs || 400 });
+    this.touchStabilizer = new TouchPointStabilizer({ deadbandPx: 1.6, fastPx: 6.5 });
     this.isDragging = false;
+    this.inDeadHub = false;
     this.enabled = true;
     this.size = 250;
     this.dpr = 1;
@@ -32,7 +34,7 @@ export class SteeringWheel {
       img.onerror = () => {
         this.imageLoaded = false;
       };
-      img.src = options.wheelImageSrc || 'images/Wheel.png';
+      img.src = options.wheelImageSrc || 'graphics-kit/runtime/wheel/wheel-neutral.png';
     }
 
     // Pre-allocated offscreen cache canvases
@@ -41,9 +43,24 @@ export class SteeringWheel {
     this.wheelCanvas = document.createElement('canvas');
     this.wheelCtx = this.wheelCanvas.getContext('2d');
 
+    this._lastBoxW = 0;
+    this._lastBoxH = 0;
     new ResizeObserver(() => {
+      const r = canvas.parentElement?.getBoundingClientRect();
+      if (!r || !r.width || !r.height) return;
+      const dw = Math.abs(r.width - this._lastBoxW);
+      const dh = Math.abs(r.height - this._lastBoxH);
+      if (this._lastBoxW > 0 && dw < 12 && dh < 12) return;
+      const majorShift = this._lastBoxW > 0 && (dw >= 24 || dh >= 24);
+      this._lastBoxW = r.width;
+      this._lastBoxH = r.height;
       if (this.isDragging) {
-        this.cancelDrag();
+        if (majorShift) {
+          this.cancelDrag();
+        } else {
+          this.updateCenter();
+          return;
+        }
       }
       this.initCanvas();
       this.draw(true);
@@ -60,6 +77,10 @@ export class SteeringWheel {
       this.isDragging = true;
       this.spring.stop();
       this.updateCenter();
+      this.touchStabilizer.reset(e.clientX, e.clientY);
+      const dist = Math.hypot(e.clientX - this.centerX, e.clientY - this.centerY);
+      const minRadius = Math.max(18, this.size * 0.115);
+      this.inDeadHub = dist < minRadius;
       this.last = this.angle(e);
       this.rawAngle = this.currentAngle;
       try {
@@ -67,16 +88,40 @@ export class SteeringWheel {
       } catch {}
     });
 
-    canvas.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== this.pointerId || !this.isDragging) return;
-      e.preventDefault();
-      const next = this.angle(e);
+    const applyMoveSample = (pt) => {
+      const stabilized = this.touchStabilizer.update(pt.clientX, pt.clientY);
+      if (!stabilized.moved) return;
+      const dist = Math.hypot(stabilized.x - this.centerX, stabilized.y - this.centerY);
+      const minRadius = Math.max(18, this.size * 0.115);
+      if (dist < minRadius) {
+        this.inDeadHub = true;
+        return;
+      }
+      const next = this.angle({ clientX: stabilized.x, clientY: stabilized.y });
+      if (this.inDeadHub) {
+        // Cleanly re-anchor angle upon exiting dead center hub without snap-jump
+        this.inDeadHub = false;
+        this.last = next;
+        return;
+      }
       let delta = next - this.last;
       if (delta > 180) delta -= 360;
       if (delta < -180) delta += 360;
+      if (Math.abs(delta) < 0.12) return;
       this.rawAngle = Math.max(-this.maxHalfAngle, Math.min(this.maxHalfAngle, this.rawAngle + delta));
       this.currentAngle = this.rawAngle;
       this.last = next;
+    };
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== this.pointerId || !this.isDragging) return;
+      e.preventDefault();
+      const samples = typeof e.getCoalescedEvents === 'function' ? e.getCoalescedEvents() : null;
+      if (samples && samples.length > 0) {
+        for (const sample of samples) applyMoveSample(sample);
+      } else {
+        applyMoveSample(e);
+      }
     }, { passive: false });
 
     canvas.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
@@ -89,6 +134,8 @@ export class SteeringWheel {
       const id = this.pointerId;
       this.pointerId = null;
       this.isDragging = false;
+      this.inDeadHub = false;
+      this.touchStabilizer.reset();
       try {
         if (canvas.hasPointerCapture(id)) canvas.releasePointerCapture(id);
       } catch {}
@@ -368,6 +415,8 @@ export class SteeringWheel {
     const id = this.pointerId;
     this.pointerId = null;
     this.isDragging = false;
+    this.inDeadHub = false;
+    this.touchStabilizer.reset();
     this.spring.stop();
     this.currentAngle = 0;
     this.rawAngle = 0;
@@ -383,6 +432,8 @@ export class SteeringWheel {
     const id = this.pointerId;
     this.pointerId = null;
     this.isDragging = false;
+    this.inDeadHub = false;
+    this.touchStabilizer.reset();
     this.spring.stop();
     this.currentAngle = 0;
     this.rawAngle = 0;

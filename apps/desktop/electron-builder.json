@@ -9,13 +9,18 @@
   "extraMetadata": {
     "main": "apps/desktop/bundle.cjs"
   },
+  "compression": "maximum",
+  "electronLanguages": ["vi", "en-US"],
   "files": [
     "apps/desktop/bundle.cjs",
     "apps/desktop/preload.cjs",
     "apps/desktop/assets/**/*",
     "apps/desktop/renderer/**/*",
-    "apps/controller-web/**/*",
-    "packages/**/*"
+    "apps/controller-web/public/**/*",
+    "packages/*/src/**/*",
+    "packages/*/package.json",
+    "!**/test/**",
+    "!**/*.test.js"
   ],
   "win": {
     "icon": "apps/desktop/assets/icon.ico",
@@ -24,31 +29,53 @@
       {
         "target": "nsis",
         "arch": ["x64"]
-      },
-      {
-        "target": "portable",
-        "arch": ["x64"]
       }
     ]
   },
   "nsis": {
     "oneClick": false,
+    "perMachine": true,
+    "allowElevation": true,
     "allowToChangeInstallationDirectory": true,
     "createDesktopShortcut": true,
     "createStartMenuShortcut": true,
     "shortcutName": "LAN Racing Wheel Receiver",
     "installerIcon": "apps/desktop/assets/icon.ico",
     "uninstallerIcon": "apps/desktop/assets/icon.ico",
-    "installerHeaderIcon": "apps/desktop/assets/icon.ico"
+    "installerHeaderIcon": "apps/desktop/assets/icon.ico",
+    "include": "apps/desktop/installer.nsh"
   },
+  "publish": [
+    {
+      "provider": "generic",
+      "url": "https://pub-956c9c9becda4816a06b655b111ccf21.r2.dev"
+    }
+  ],
   "extraResources": [
     {
       "from": "apps/bridge/publish",
-      "to": "bridge"
+      "to": "bridge",
+      "filter": [
+        "**/*",
+        "!**/*.pdb",
+        "!**/*.xml",
+        "!createdump.exe",
+        "!Microsoft.DiaSymReader.Native.amd64.dll",
+        "!mscordaccore.dll",
+        "!mscordbi.dll"
+      ]
     },
     {
       "from": "apps/gateway/src/discover.ps1",
       "to": "scripts/discover.ps1"
+    },
+    {
+      "from": "apps/desktop/drivers",
+      "to": "drivers"
+    },
+    {
+      "from": "apps/desktop/update-config.json",
+      "to": "update-config.json"
     }
   ]
 }

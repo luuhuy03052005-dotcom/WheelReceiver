@@ -13,8 +13,10 @@ export function normalizeSteering(angleDeg, options = {}) {
   const {
     maxAngleDeg = 180,
     deadzone = 0.03,
+    upperSaturation = 1.0,
     curveExponent = 1.0,
-    centerOffsetDeg = 0
+    centerOffsetDeg = 0,
+    invert = false
   } = options;
 
   const adjustedAngle = angleDeg - centerOffsetDeg;
@@ -22,14 +24,16 @@ export function normalizeSteering(angleDeg, options = {}) {
 
   let rawNorm = adjustedAngle / maxAngleDeg;
   rawNorm = Math.max(-1, Math.min(1, rawNorm));
+  if (invert) rawNorm = -rawNorm;
 
   const absNorm = Math.abs(rawNorm);
   if (absNorm <= deadzone) {
     return 0;
   }
 
-  const scaledNorm = Math.sign(rawNorm) * ((absNorm - deadzone) / (1 - deadzone));
-  const curvedNorm = Math.sign(scaledNorm) * Math.pow(Math.abs(scaledNorm), curveExponent);
+  const sat = Math.max(deadzone + 1e-6, Math.min(1.0, Number.isFinite(upperSaturation) ? upperSaturation : 1.0));
+  const scaledMag = absNorm >= sat ? 1 : (absNorm - deadzone) / (sat - deadzone);
+  const curvedNorm = Math.sign(rawNorm) * Math.pow(scaledMag, curveExponent);
 
   const clamped = Math.max(-1, Math.min(1, curvedNorm));
 
@@ -97,14 +101,15 @@ export class AutoCenterSpring {
   update(now = performance.now()) {
     if (!this.isActive) return 0;
 
-    const elapsed = now - this.startTime;
-    const progress = Math.min(1, elapsed / this.durationMs);
+    const elapsed = Math.max(0, now - this.startTime);
+    const duration = Math.max(1, this.durationMs || 1);
+    const progress = Math.max(0, Math.min(1, elapsed / duration));
 
     // SmoothStep Ease-InOut (3x^2 - 2x^3) for ultra-smooth initial release & gentle stop
     const factor = progress * progress * (3 - 2 * progress);
     const currentAngle = this.startAngle * (1 - factor);
 
-    if (progress >= 1) {
+    if (progress >= 1 - 1e-9) {
       this.isActive = false;
       return 0;
     }
@@ -240,5 +245,99 @@ export class TransmissionController {
     }
 
     return mask;
+  }
+}
+
+/**
+ * Adaptive 2D capacitive touch point stabilizer for eliminating USB charging electrical noise
+ * while preserving 1:1 instantaneous response during intentional fast steering turns.
+ */
+export class TouchPointStabilizer {
+  constructor({ deadbandPx = 1.6, fastPx = 6.5 } = {}) {
+    this.deadbandPx = deadbandPx;
+    this.fastPx = Math.max(deadbandPx + 0.5, fastPx);
+    this.anchorX = 0;
+    this.anchorY = 0;
+    this.initialized = false;
+  }
+
+  reset(x = null, y = null) {
+    if (Number.isFinite(x) && Number.isFinite(y)) {
+      this.anchorX = x;
+      this.anchorY = y;
+      this.initialized = true;
+    } else {
+      this.anchorX = 0;
+      this.anchorY = 0;
+      this.initialized = false;
+    }
+  }
+
+  update(x, y) {
+    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+      return { x: this.anchorX, y: this.anchorY, moved: false };
+    }
+    if (!this.initialized) {
+      this.anchorX = x;
+      this.anchorY = y;
+      this.initialized = true;
+      return { x, y, moved: true };
+    }
+    const dx = x - this.anchorX;
+    const dy = y - this.anchorY;
+    const dist = Math.hypot(dx, dy);
+    if (dist <= this.deadbandPx) {
+      return { x: this.anchorX, y: this.anchorY, moved: false };
+    }
+    if (dist >= this.fastPx) {
+      this.anchorX = x;
+      this.anchorY = y;
+      return { x, y, moved: true };
+    }
+    const t = (dist - this.deadbandPx) / (this.fastPx - this.deadbandPx);
+    const alpha = 0.28 + 0.72 * t;
+    this.anchorX += dx * alpha;
+    this.anchorY += dy * alpha;
+    return { x: this.anchorX, y: this.anchorY, moved: true };
+  }
+}
+
+/**
+ * Adaptive 1D capacitive touch stabilizer for pedals and slider controls.
+ */
+export class ScalarTouchStabilizer {
+  constructor({ deadbandPx = 1.5, fastPx = 6.0 } = {}) {
+    this.deadbandPx = deadbandPx;
+    this.fastPx = Math.max(deadbandPx + 0.5, fastPx);
+    this.anchor = null;
+  }
+
+  reset(val = null) {
+    this.anchor = Number.isFinite(val) ? val : null;
+  }
+
+  update(val, { edgeSnapLow = null, edgeSnapHigh = null } = {}) {
+    if (!Number.isFinite(val)) return this.anchor ?? 0;
+    if (this.anchor === null) {
+      this.anchor = val;
+      return val;
+    }
+    if ((edgeSnapLow !== null && val <= edgeSnapLow) || (edgeSnapHigh !== null && val >= edgeSnapHigh)) {
+      this.anchor = val;
+      return val;
+    }
+    const delta = val - this.anchor;
+    const absDelta = Math.abs(delta);
+    if (absDelta <= this.deadbandPx) {
+      return this.anchor;
+    }
+    if (absDelta >= this.fastPx) {
+      this.anchor = val;
+      return val;
+    }
+    const t = (absDelta - this.deadbandPx) / (this.fastPx - this.deadbandPx);
+    const alpha = 0.30 + 0.70 * t;
+    this.anchor += delta * alpha;
+    return this.anchor;
   }
 }

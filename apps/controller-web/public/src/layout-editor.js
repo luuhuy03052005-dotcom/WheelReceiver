@@ -3,118 +3,145 @@ const STORAGE_KEY = 'lan_wheel_layouts_v6';
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 export const DEFAULT_WIDGETS = {
-  'hud-wheel': { x: 23, y: 50, scale: 1.0 },
-  'hud-transmission': { x: 51, y: 50, scale: 1.0 },
-  'hud-pedals': { x: 79, y: 50, scale: 1.0 }
+  'hud-wheel': { x: 20, y: 52, scale: 1.0 },
+  'hud-transmission': { x: 50, y: 60, scale: 0.92 },
+  'hud-pedals': { x: 82, y: 52, scale: 1.0 }
 };
 
 export const PRESETS = {
   truck_simulator: {
     name: '🚛 Euro Truck / Xe Tải',
     widgets: {
-      'hud-wheel': { x: 23, y: 50, scale: 1.05 },
-      'hud-transmission': { x: 51, y: 50, scale: 1.0 },
-      'hud-pedals': { x: 79, y: 50, scale: 1.05 }
+      'hud-wheel': { x: 20, y: 54, scale: 0.96 },
+      'hud-transmission': { x: 50, y: 68, scale: 0.82 },
+      'hud-pedals': { x: 82, y: 54, scale: 0.96 }
     },
     items: [
-      { id: 'starter-1', actionId: 'starter', x: 38, y: 14, size: 54, opacity: 1 },
-      { id: 'il-1', actionId: 'indicatorLeft', x: 46, y: 14, size: 50, opacity: 1 },
-      { id: 'hz-1', actionId: 'hazards', x: 54, y: 14, size: 50, opacity: 1 },
-      { id: 'ir-1', actionId: 'indicatorRight', x: 62, y: 14, size: 50, opacity: 1 },
-      { id: 'light-1', actionId: 'lowBeam', x: 38, y: 24, size: 50, opacity: 1 },
-      { id: 'high-1', actionId: 'highBeam', x: 46, y: 24, size: 50, opacity: 1 },
-      { id: 'horn-1', actionId: 'horn', x: 54, y: 24, size: 50, opacity: 1 },
-      { id: 'wiper-1', actionId: 'wiperCycle', x: 62, y: 24, size: 50, opacity: 1 },
-      { id: 'park-1', actionId: 'parkingBrake', x: 36, y: 38, size: 48, opacity: 1 },
-      { id: 'diff-1', actionId: 'diffLock', x: 36, y: 52, size: 48, opacity: 1 },
-      { id: 'retdn-1', actionId: 'retarderDown', x: 36, y: 66, size: 48, opacity: 1 },
-      { id: 'retup-1', actionId: 'retarderUp', x: 36, y: 80, size: 48, opacity: 1 }
+      { id: 'starter-1', actionId: 'starter', x: 39, y: 12, size: 50, opacity: 1 },
+      { id: 'il-1', actionId: 'indicatorLeft', x: 47, y: 12, size: 48, opacity: 1 },
+      { id: 'hz-1', actionId: 'hazards', x: 55, y: 12, size: 48, opacity: 1 },
+      { id: 'ir-1', actionId: 'indicatorRight', x: 63, y: 12, size: 48, opacity: 1 },
+      { id: 'light-1', actionId: 'lowBeam', x: 39, y: 25, size: 48, opacity: 1 },
+      { id: 'high-1', actionId: 'highBeam', x: 47, y: 25, size: 48, opacity: 1 },
+      { id: 'horn-1', actionId: 'horn', x: 55, y: 25, size: 48, opacity: 1 },
+      { id: 'wiper-1', actionId: 'wiperCycle', x: 63, y: 25, size: 48, opacity: 1 },
+      { id: 'park-1', actionId: 'parkingBrake', x: 37, y: 40, size: 46, opacity: 1 },
+      { id: 'diff-1', actionId: 'diffLock', x: 37, y: 54, size: 46, opacity: 1 },
+      { id: 'retdn-1', actionId: 'retarderDown', x: 65, y: 40, size: 46, opacity: 1 },
+      { id: 'retup-1', actionId: 'retarderUp', x: 65, y: 54, size: 46, opacity: 1 }
     ]
   },
   default_left: {
     name: '📱 Chuẩn Vô-lăng Trái',
     widgets: {
-      'hud-wheel': { x: 23, y: 50, scale: 1.0 },
-      'hud-transmission': { x: 51, y: 50, scale: 1.0 },
-      'hud-pedals': { x: 79, y: 50, scale: 1.0 }
+      'hud-wheel': { x: 20, y: 52, scale: 1.0 },
+      'hud-transmission': { x: 51, y: 62, scale: 0.88 },
+      'hud-pedals': { x: 82, y: 52, scale: 1.0 }
     },
     items: [
-      { id: 'starter-1', actionId: 'starter', x: 38, y: 15, size: 58, opacity: 1 },
-      { id: 'il-1', actionId: 'indicatorLeft', x: 46, y: 15, size: 52, opacity: 1 },
-      { id: 'hz-1', actionId: 'hazards', x: 54, y: 15, size: 50, opacity: 1 },
-      { id: 'ir-1', actionId: 'indicatorRight', x: 62, y: 15, size: 52, opacity: 1 },
-      { id: 'light-1', actionId: 'lowBeam', x: 38, y: 33, size: 54, opacity: 1 },
-      { id: 'horn-1', actionId: 'horn', x: 46, y: 33, size: 56, opacity: 1 },
-      { id: 'beam-1', actionId: 'highBeam', x: 54, y: 33, size: 54, opacity: 1 },
-      { id: 'cam-1', actionId: 'camera', x: 62, y: 33, size: 52, opacity: 1 }
+      { id: 'starter-1', actionId: 'starter', x: 39, y: 14, size: 52, opacity: 1 },
+      { id: 'light-1', actionId: 'lowBeam', x: 47, y: 14, size: 50, opacity: 1 },
+      { id: 'horn-1', actionId: 'horn', x: 55, y: 14, size: 50, opacity: 1 },
+      { id: 'cam-1', actionId: 'camera', x: 63, y: 14, size: 50, opacity: 1 }
     ]
   },
   inverted_right: {
     name: '🔄 Đảo Vô-lăng Phải',
     widgets: {
-      'hud-pedals': { x: 21, y: 50, scale: 1.0 },
-      'hud-transmission': { x: 49, y: 50, scale: 1.0 },
-      'hud-wheel': { x: 77, y: 50, scale: 1.0 }
+      'hud-pedals': { x: 18, y: 52, scale: 1.0 },
+      'hud-transmission': { x: 50, y: 66, scale: 0.86 },
+      'hud-wheel': { x: 80, y: 52, scale: 1.0 }
     },
     items: [
-      { id: 'beam-1', actionId: 'highBeam', x: 12, y: 15, size: 56, opacity: 1 },
-      { id: 'horn-1', actionId: 'horn', x: 27, y: 15, size: 56, opacity: 1 },
-      { id: 'nitro-1', actionId: 'nitro', x: 9, y: 34, size: 58, opacity: 1 },
-      { id: 'wiper-1', actionId: 'wiperCycle', x: 22, y: 34, size: 58, opacity: 1 },
-      { id: 'il-1', actionId: 'indicatorLeft', x: 38, y: 15, size: 52, opacity: 1 },
-      { id: 'cam-1', actionId: 'camera', x: 46, y: 15, size: 52, opacity: 1 },
-      { id: 'hz-1', actionId: 'hazards', x: 54, y: 15, size: 52, opacity: 1 },
-      { id: 'ir-1', actionId: 'indicatorRight', x: 62, y: 15, size: 52, opacity: 1 }
+      { id: 'beam-1', actionId: 'highBeam', x: 39, y: 13, size: 50, opacity: 1 },
+      { id: 'horn-1', actionId: 'horn', x: 47, y: 13, size: 50, opacity: 1 },
+      { id: 'nitro-1', actionId: 'nitro', x: 55, y: 13, size: 50, opacity: 1 },
+      { id: 'wiper-1', actionId: 'wiperCycle', x: 63, y: 13, size: 50, opacity: 1 },
+      { id: 'il-1', actionId: 'indicatorLeft', x: 39, y: 28, size: 48, opacity: 1 },
+      { id: 'cam-1', actionId: 'camera', x: 47, y: 28, size: 48, opacity: 1 },
+      { id: 'hz-1', actionId: 'hazards', x: 55, y: 28, size: 48, opacity: 1 },
+      { id: 'ir-1', actionId: 'indicatorRight', x: 63, y: 28, size: 48, opacity: 1 }
     ]
   },
   arcade_center: {
     name: '🏎️ Arcade Vô-lăng Giữa',
     widgets: {
-      'hud-wheel': { x: 50, y: 52, scale: 1.22 },
-      'hud-transmission': { x: 50, y: 14, scale: 0.8 },
-      'hud-pedals': { x: 84, y: 52, scale: 1.0 }
+      'hud-wheel': { x: 50, y: 56, scale: 1.1 },
+      'hud-transmission': { x: 16, y: 58, scale: 0.88 },
+      'hud-pedals': { x: 84, y: 56, scale: 0.96 }
     },
     items: [
-      { id: 'horn-1', actionId: 'horn', x: 14, y: 16, size: 58, opacity: 1 },
-      { id: 'nitro-1', actionId: 'nitro', x: 26, y: 16, size: 58, opacity: 1 },
-      { id: 'hz-1', actionId: 'hazards', x: 40, y: 16, size: 52, opacity: 1 },
-      { id: 'cam-1', actionId: 'camera', x: 50, y: 26, size: 54, opacity: 1 }
+      { id: 'horn-1', actionId: 'horn', x: 12, y: 14, size: 54, opacity: 1 },
+      { id: 'nitro-1', actionId: 'nitro', x: 24, y: 14, size: 54, opacity: 1 },
+      { id: 'hz-1', actionId: 'hazards', x: 44, y: 14, size: 48, opacity: 1 },
+      { id: 'cam-1', actionId: 'camera', x: 56, y: 14, size: 50, opacity: 1 }
     ]
   },
   large_touch: {
-    name: '🎮 Nút Lớn Dễ Bấm',
+    name: '🕹️ Nút Lớn Dễ Bấm',
     widgets: {
-      'hud-wheel': { x: 24, y: 50, scale: 1.18 },
-      'hud-transmission': { x: 50, y: 50, scale: 1.0 },
-      'hud-pedals': { x: 78, y: 50, scale: 1.15 }
+      'hud-wheel': { x: 20, y: 54, scale: 1.05 },
+      'hud-transmission': { x: 50, y: 66, scale: 0.86 },
+      'hud-pedals': { x: 82, y: 54, scale: 1.05 }
     },
     items: [
-      { id: 'il-1', actionId: 'indicatorLeft', x: 38, y: 18, size: 68, opacity: 1 },
-      { id: 'ir-1', actionId: 'indicatorRight', x: 62, y: 18, size: 68, opacity: 1 },
-      { id: 'horn-1', actionId: 'horn', x: 74, y: 18, size: 74, opacity: 1 },
-      { id: 'beam-1', actionId: 'highBeam', x: 88, y: 18, size: 74, opacity: 1 },
-      { id: 'nitro-1', actionId: 'nitro', x: 78, y: 40, size: 78, opacity: 1 },
-      { id: 'cam-1', actionId: 'camera', x: 50, y: 18, size: 68, opacity: 1 }
+      { id: 'il-1', actionId: 'indicatorLeft', x: 38, y: 15, size: 62, opacity: 1 },
+      { id: 'cam-1', actionId: 'camera', x: 50, y: 15, size: 62, opacity: 1 },
+      { id: 'ir-1', actionId: 'indicatorRight', x: 62, y: 15, size: 62, opacity: 1 },
+      { id: 'horn-1', actionId: 'horn', x: 38, y: 34, size: 64, opacity: 1 },
+      { id: 'beam-1', actionId: 'highBeam', x: 50, y: 34, size: 64, opacity: 1 },
+      { id: 'nitro-1', actionId: 'nitro', x: 62, y: 34, size: 64, opacity: 1 }
+    ]
+  },
+  xbox_gamepad: {
+    name: '🎮 Tay cầm Xbox (Đua xe)',
+    widgets: {
+      'hud-wheel': { x: 20, y: 54, scale: 0.96 },
+      'hud-transmission': { x: 50, y: 68, scale: 0.78 },
+      'hud-pedals': { x: 82, y: 54, scale: 0.96 }
+    },
+    items: [
+      { id: 'xb-back', actionId: 'xboxBack', x: 45, y: 12, size: 42, opacity: 1 },
+      { id: 'xb-start', actionId: 'xboxStart', x: 55, y: 12, size: 42, opacity: 1 },
+      { id: 'xb-y', actionId: 'xboxY', x: 49, y: 23, size: 46, opacity: 1 },
+      { id: 'xb-x', actionId: 'xboxX', x: 41, y: 31, size: 46, opacity: 1 },
+      { id: 'xb-b', actionId: 'xboxB', x: 59, y: 31, size: 46, opacity: 1 },
+      { id: 'xb-a', actionId: 'xboxA', x: 49, y: 39, size: 46, opacity: 1 }
     ]
   }
 };
 
 export class LayoutEditor {
-  constructor({ stage, layer, palette, onCreate, onEditingChange, onStatus }) {
+  constructor({ stage, layer, palette, onCreate, onEditingChange, onStatus, onChange }) {
     this.stage = stage;
     this.layer = layer;
     this.palette = palette;
     this.onCreate = onCreate;
     this.onEditingChange = onEditingChange;
     this.onStatus = onStatus;
+    this.onChange = onChange;
     this.profileId = 'generic';
+    this.backend = null;
     this.layouts = this.load();
+    this.hasStoredLocal = Object.keys(this.layouts).length > 0;
     this.editing = false;
     this.selected = null;
     this.drag = null;
+    this.paletteActions = [];
+    this.paletteGroups = {};
+    this.paletteTab = 'all';
+    this.paletteQuery = '';
 
     this.bindAdjusterDOM();
     this.bindCoreDraggables();
+    this.stage?.addEventListener?.('pointerdown', e => {
+      if (!this.editing || !this.selected) return;
+      if (e.target === this.stage || e.target === this.layer) {
+        this.selected = null;
+        this.renderSelection();
+        this.updateAdjuster();
+      }
+    });
   }
 
   bindAdjusterDOM() {
@@ -125,6 +152,9 @@ export class LayoutEditor {
     this.adjusterOpacityVal = document.getElementById('adjuster-opacity-val');
     this.adjusterOpacitySlider = document.getElementById('adjuster-opacity-slider');
     this.paletteContainer = document.getElementById('layout-palette-container');
+    this.paletteTabsEl = document.getElementById('palette-tabs');
+    this.paletteSearchEl = document.getElementById('palette-search');
+    this.paletteActiveCountEl = document.getElementById('palette-active-count');
 
     if (this.adjusterSizeSlider) {
       this.adjusterSizeSlider.addEventListener('input', e => {
@@ -155,19 +185,57 @@ export class LayoutEditor {
       btnRemove.addEventListener('click', () => this.removeSelected());
     }
 
+    const btnDeselect = document.getElementById('layout-deselect');
+    if (btnDeselect) {
+      btnDeselect.addEventListener('click', () => {
+        this.selected = null;
+        this.renderSelection();
+        this.updateAdjuster();
+      });
+    }
+
+    const btnAdjusterSave = document.getElementById('adjuster-save');
+    if (btnAdjusterSave) {
+      btnAdjusterSave.addEventListener('click', () => {
+        this.markCustomized();
+        this.save(true);
+        this.selected = null;
+        this.renderSelection();
+        this.updateAdjuster();
+        this.onStatus?.('Đã lưu thay đổi kích thước & vị trí.');
+      });
+    }
+
+    const openPalette = () => {
+      if (this.paletteContainer) {
+        this.paletteContainer.hidden = !this.paletteContainer.hidden;
+        if (!this.paletteContainer.hidden) {
+          this.renderPaletteModal();
+        }
+      }
+    };
+
     const btnTogglePalette = document.getElementById('layout-toggle-palette');
     if (btnTogglePalette) {
-      btnTogglePalette.addEventListener('click', () => {
-        if (this.paletteContainer) {
-          this.paletteContainer.hidden = !this.paletteContainer.hidden;
-        }
-      });
+      btnTogglePalette.addEventListener('click', openPalette);
+    }
+
+    this.fabAddBtn = document.getElementById('layout-fab-add');
+    if (this.fabAddBtn) {
+      this.fabAddBtn.addEventListener('click', openPalette);
     }
 
     const btnClosePalette = document.getElementById('layout-close-palette');
     if (btnClosePalette) {
       btnClosePalette.addEventListener('click', () => {
         if (this.paletteContainer) this.paletteContainer.hidden = true;
+      });
+    }
+
+    if (this.paletteSearchEl) {
+      this.paletteSearchEl.addEventListener('input', e => {
+        this.paletteQuery = String(e.target.value || '').trim().toLowerCase();
+        this.renderPaletteModal();
       });
     }
 
@@ -232,7 +300,8 @@ export class LayoutEditor {
           if (!this.drag || upEvent.pointerId !== this.drag.pointer) return;
           cleanup();
           this.drag = null;
-          this.save();
+          this.markCustomized();
+          this.save(true);
           this.renderSelection();
           this.updateAdjuster();
           this.onStatus?.(`Đã lưu vị trí ${id === 'hud-wheel' ? 'Vô-lăng' : id === 'hud-pedals' ? 'Bàn đạp' : 'Hộp số'}.`);
@@ -277,8 +346,14 @@ export class LayoutEditor {
         const parsed = JSON.parse(v5);
         if (parsed && typeof parsed === 'object') {
           for (const key of Object.keys(parsed)) {
-            if (parsed[key]?.items) {
-              parsed[key].items = parsed[key].items.filter(it => it && it.x >= 5 && it.y >= 8 && !(it.x < 15 && it.y < 25));
+            if (Array.isArray(parsed[key]?.items)) {
+              parsed[key].items = parsed[key].items
+                .filter(it => it && typeof it.actionId === 'string' && Number.isFinite(it.x) && Number.isFinite(it.y))
+                .map(it => ({
+                  ...it,
+                  x: clamp(it.x, 2, 98),
+                  y: clamp(it.y, 5, 95)
+                }));
             }
           }
           return parsed;
@@ -290,39 +365,78 @@ export class LayoutEditor {
     }
   }
 
-  save() {
+  markCustomized() {
+    const cur = this.current();
+    cur.customized = true;
+    cur.updatedAt = Date.now();
+  }
+
+  save(notifyRemote = false) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(this.layouts));
+      this.hasStoredLocal = true;
     } catch (e) {
       console.warn('[LayoutEditor] Failed to save layouts to localStorage:', e);
     }
+    if (notifyRemote) {
+      this.onChange?.(this.layouts);
+    }
+  }
+
+  activeKey() {
+    if (!this.backend) return this.profileId;
+    return `${this.profileId}:${this.backend}`;
   }
 
   current() {
-    if (!this.layouts[this.profileId] || !this.layouts[this.profileId].items) {
-      if (['ets2', 'ats'].includes(this.profileId)) {
-        this.layouts[this.profileId] = {
-          version: 5,
+    const key = this.activeKey();
+    const existing = this.layouts[key];
+    const needsPresetRefresh = !existing || !Array.isArray(existing.items) || (!existing.customized && (existing.version || 0) < 6);
+    if (needsPresetRefresh) {
+      const legacy = this.backend ? this.layouts[this.profileId] : null;
+      const customizedSameBackend = Object.entries(this.layouts).find(
+        ([k, l]) => l && l.customized && Array.isArray(l.items) && (!this.backend || k.endsWith(`:${this.backend}`))
+      )?.[1];
+      if (legacy && legacy.customized && Array.isArray(legacy.items) && this.backend === 'vjoy') {
+        this.layouts[key] = { ...JSON.parse(JSON.stringify(legacy)), customized: true };
+      } else if (customizedSameBackend) {
+        this.layouts[key] = {
+          ...JSON.parse(JSON.stringify(customizedSameBackend)),
+          customized: false
+        };
+      } else if (this.backend === 'xinput') {
+        this.layouts[key] = {
+          version: 6,
+          customized: false,
+          widgets: JSON.parse(JSON.stringify(PRESETS.xbox_gamepad.widgets)),
+          items: JSON.parse(JSON.stringify(PRESETS.xbox_gamepad.items))
+        };
+      } else if (['ets2', 'ats'].includes(this.profileId)) {
+        this.layouts[key] = {
+          version: 6,
+          customized: false,
           widgets: JSON.parse(JSON.stringify(PRESETS.truck_simulator.widgets)),
           items: JSON.parse(JSON.stringify(PRESETS.truck_simulator.items))
         };
       } else {
-        const generic = this.layouts['generic'];
-        if (this.profileId !== 'generic' && generic && Array.isArray(generic.items) && generic.items.length > 0) {
-          this.layouts[this.profileId] = JSON.parse(JSON.stringify(generic));
+        const genericKey = this.backend ? `generic:${this.backend}` : 'generic';
+        const generic = this.layouts[genericKey] || (!this.backend ? this.layouts['generic'] : null);
+        if (key !== genericKey && generic && Array.isArray(generic.items) && (generic.customized || (generic.version || 0) >= 6)) {
+          this.layouts[key] = JSON.parse(JSON.stringify(generic));
         } else {
-          this.layouts[this.profileId] = {
-            version: 5,
+          this.layouts[key] = {
+            version: 6,
+            customized: false,
             widgets: JSON.parse(JSON.stringify(DEFAULT_WIDGETS)),
             items: JSON.parse(JSON.stringify(PRESETS.default_left.items))
           };
         }
       }
     }
-    if (!this.layouts[this.profileId].widgets || !this.layouts[this.profileId].widgets['hud-wheel']) {
-      this.layouts[this.profileId].widgets = JSON.parse(JSON.stringify(DEFAULT_WIDGETS));
+    if (!this.layouts[key].widgets || !this.layouts[key].widgets['hud-wheel']) {
+      this.layouts[key].widgets = JSON.parse(JSON.stringify(DEFAULT_WIDGETS));
     }
-    return this.layouts[this.profileId];
+    return this.layouts[key];
   }
 
   items() {
@@ -333,13 +447,16 @@ export class LayoutEditor {
     return this.current().widgets || DEFAULT_WIDGETS;
   }
 
-  useProfile(profileId) {
+  useProfile(profileId, backend = null) {
     const nextId = profileId || 'generic';
-    if (this.profileId === nextId && this.layouts[nextId]) {
+    const nextBackend = backend ?? this.backend;
+    const nextKey = nextBackend ? `${nextId}:${nextBackend}` : nextId;
+    if (this.profileId === nextId && this.backend === nextBackend && this.layouts[nextKey]) {
       return;
     }
     this.save();
     this.profileId = nextId;
+    this.backend = nextBackend;
     this.selected = null;
     this.render();
   }
@@ -347,13 +464,15 @@ export class LayoutEditor {
   applyPreset(presetKey) {
     const preset = PRESETS[presetKey];
     if (!preset) return;
-    this.layouts[this.profileId] = {
+    this.layouts[this.activeKey()] = {
       version: 5,
+      customized: true,
+      updatedAt: Date.now(),
       widgets: JSON.parse(JSON.stringify(preset.widgets)),
       items: JSON.parse(JSON.stringify(preset.items))
     };
     this.selected = null;
-    this.save();
+    this.save(true);
     this.render();
     this.updateAdjuster();
     this.onStatus?.(`Đã áp dụng mẫu bố cục: ${preset.name}`);
@@ -363,11 +482,26 @@ export class LayoutEditor {
     this.applyPreset('default_left');
   }
 
+  setWheelSide(side) {
+    const cur = this.current();
+    const srcWidgets = side === 'right' ? PRESETS.inverted_right.widgets : PRESETS.default_left.widgets;
+    cur.widgets = {
+      'hud-wheel': { ...(cur.widgets?.['hud-wheel'] || {}), x: srcWidgets['hud-wheel'].x, y: srcWidgets['hud-wheel'].y },
+      'hud-transmission': { ...(cur.widgets?.['hud-transmission'] || {}), x: srcWidgets['hud-transmission'].x, y: srcWidgets['hud-transmission'].y },
+      'hud-pedals': { ...(cur.widgets?.['hud-pedals'] || {}), x: srcWidgets['hud-pedals'].x, y: srcWidgets['hud-pedals'].y }
+    };
+    this.markCustomized();
+    this.save(true);
+    this.render();
+  }
+
   setEditing(value) {
-    if (this.editing && !value) {
+    const next = !!value;
+    if (next === this.editing) return;
+    if (this.editing && !next) {
       this.cancelDrag();
     }
-    this.editing = !!value;
+    this.editing = next;
     this.stage.classList.toggle('layout-editing', this.editing);
     this.selected = null;
     this.save();
@@ -385,29 +519,152 @@ export class LayoutEditor {
   }
 
   setPalette(actions, groups) {
+    this.paletteActions = Array.isArray(actions) ? actions : [];
+    this.paletteGroups = groups && typeof groups === 'object' ? groups : {};
+    if (this.paletteTab !== 'all' && this.paletteTab !== 'active' && !this.paletteGroups[this.paletteTab]) {
+      this.paletteTab = 'all';
+    }
+    this.renderPaletteModal();
+  }
+
+  renderPaletteTabs() {
+    if (!this.paletteTabsEl || typeof document?.createElement !== 'function') return;
+    this.paletteTabsEl.replaceChildren();
+    const activeCount = this.items().length;
+    const tabs = [
+      ['all', 'Tất cả'],
+      ['active', `✓ Đang bật (${activeCount})`],
+      ...Object.entries(this.paletteGroups)
+    ];
+    for (const [id, label] of tabs) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'palette-tab' + (this.paletteTab === id ? ' active' : '');
+      btn.textContent = label;
+      btn.addEventListener('click', () => {
+        this.paletteTab = id;
+        this.renderPaletteModal();
+      });
+      this.paletteTabsEl.append(btn);
+    }
+  }
+
+  renderPaletteModal() {
+    if (!this.palette) return;
+    if (this.paletteActiveCountEl) {
+      this.paletteActiveCountEl.textContent = `${this.items().length} nút đang bật`;
+    }
+    this.renderPaletteTabs();
     this.palette.replaceChildren();
-    for (const [group, label] of Object.entries(groups)) {
-      const section = document.createElement('section'),
-        title = document.createElement('h3'),
-        row = document.createElement('div');
+    if (typeof document?.createElement !== 'function') return;
+
+    const currentItems = this.items();
+    const counts = new Map();
+    for (const it of currentItems) {
+      counts.set(it.actionId, (counts.get(it.actionId) || 0) + 1);
+    }
+
+    const query = this.paletteQuery;
+    const matchesQuery = action => {
+      if (!query) return true;
+      const hay = `${action.id} ${action.label || ''} ${this.shortLabel(action)}`.toLowerCase();
+      return hay.includes(query);
+    };
+
+    const groupEntries =
+      this.paletteTab !== 'all' && this.paletteTab !== 'active'
+        ? [[this.paletteTab, this.paletteGroups[this.paletteTab] || this.paletteTab]]
+        : Object.entries(this.paletteGroups);
+
+    for (const [group, label] of groupEntries) {
+      const filtered = this.paletteActions.filter(action => {
+        if (action.group !== group) return false;
+        if (this.paletteTab === 'active' && !counts.get(action.id)) return false;
+        return matchesQuery(action);
+      });
+      if (!filtered.length) continue;
+
+      const section = document.createElement('section');
+      const title = document.createElement('h3');
+      const row = document.createElement('div');
       section.className = 'palette-group';
       title.textContent = label;
       row.className = 'palette-row';
       section.append(title, row);
 
-      for (const action of actions.filter(item => item.group === group)) {
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'palette-action';
-        button.dataset.action = action.id;
-        const imgSrc = ACTION_IMAGE_MAP[action.id];
-        const iconHtml = imgSrc ? `<img src="${imgSrc}" class="palette-icon-img" alt="" aria-hidden="true" draggable="false" />` : '';
-        button.innerHTML = `${iconHtml}<span>${this.shortLabel(action)}</span><small>Chạm / kéo</small>`;
+      for (const action of filtered) {
+        const count = counts.get(action.id) || 0;
+        const card = document.createElement('div');
+        card.className = 'palette-card' + (count > 0 ? ' in-use' : '');
+        card.dataset.action = action.id;
 
-        this.bindPaletteDrag(button, action);
-        row.append(button);
+        const imgSrc = ACTION_IMAGE_MAP[action.id];
+        const iconEl = document.createElement('div');
+        iconEl.className = 'palette-card-icon';
+        if (imgSrc) {
+          const img = document.createElement('img');
+          img.src = imgSrc;
+          img.className = 'palette-icon-img';
+          img.alt = '';
+          iconEl.append(img);
+        } else {
+          iconEl.textContent = count > 0 ? `×${count}` : '+';
+        }
+
+        const info = document.createElement('div');
+        info.className = 'palette-card-info';
+        const strong = document.createElement('strong');
+        strong.textContent = this.shortLabel(action);
+        const small = document.createElement('small');
+        small.textContent = count > 0 ? `Đang dùng: ${count} nút` : 'Chưa thêm';
+        info.append(strong, small);
+
+        const top = document.createElement('div');
+        top.className = 'palette-card-top';
+        top.append(iconEl, info);
+        top.addEventListener('click', () => {
+          this.add(action.id, 50, 45);
+          this.renderPaletteModal();
+        });
+
+        const actionsRow = document.createElement('div');
+        actionsRow.className = 'palette-card-actions';
+        const addBtn = document.createElement('button');
+        addBtn.type = 'button';
+        addBtn.className = count > 0 ? 'micro' : 'micro primary-soft';
+        addBtn.textContent = count > 0 ? '+ Thêm nữa' : '+ Thêm nút';
+        addBtn.addEventListener('click', e => {
+          e.stopPropagation();
+          this.add(action.id, 50, 45);
+          this.renderPaletteModal();
+        });
+        actionsRow.append(addBtn);
+
+        if (count > 0) {
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'micro danger';
+          delBtn.textContent = 'Xóa';
+          delBtn.addEventListener('click', e => {
+            e.stopPropagation();
+            this.removeByAction(action.id);
+            this.renderPaletteModal();
+          });
+          actionsRow.append(delBtn);
+        }
+
+        card.append(top, actionsRow);
+        row.append(card);
       }
-      if (row.children.length) this.palette.append(section);
+      this.palette.append(section);
+    }
+
+    if (!this.palette.children.length) {
+      const empty = document.createElement('p');
+      empty.className = 'tiny';
+      empty.style.padding = '16px';
+      empty.textContent = 'Không tìm thấy nút nào phù hợp.';
+      this.palette.append(empty);
     }
   }
 
@@ -428,7 +685,21 @@ export class LayoutEditor {
       resetVehicle: '🔄 Reset xe',
       shiftUp: '🔼 Lên số',
       shiftDown: '🔽 Xuống số',
-      handbrake: '⚠️ Phanh tay'
+      handbrake: '⚠️ Phanh tay',
+      xboxA: '🅰️ Nút A',
+      xboxB: '🅱️ Nút B',
+      xboxX: '❎ Nút X',
+      xboxY: '🟡 Nút Y',
+      xboxLB: 'LB',
+      xboxRB: 'RB',
+      xboxStart: '☰ Start',
+      xboxBack: '⧉ Back',
+      xboxL3: 'L3',
+      xboxR3: 'R3',
+      dpadUp: '▲ D-Pad',
+      dpadDown: '▼ D-Pad',
+      dpadLeft: '◀ D-Pad',
+      dpadRight: '▶ D-Pad'
     };
     return aliases[action.id] || action.label;
   }
@@ -523,7 +794,8 @@ export class LayoutEditor {
     };
     items.push(item);
     this.selected = item.id;
-    this.save();
+    this.markCustomized();
+    this.save(true);
     this.render();
     this.updateAdjuster();
     this.onStatus?.('Đã thêm nút mới. Kéo để đổi vị trí hoặc chạm nút để chỉnh kích thước.');
@@ -543,10 +815,37 @@ export class LayoutEditor {
 
     this.items().push(newItem);
     this.selected = newItem.id;
-    this.save();
+    this.markCustomized();
+    this.save(true);
     this.render();
     this.updateAdjuster();
     this.onStatus?.('📋 Đã nhân bản nút dự phòng! Bạn có thể kéo nút này sang tay còn lại.');
+  }
+
+  removeByAction(actionId) {
+    const before = this.items().length;
+    this.current().items = this.items().filter(item => item.actionId !== actionId);
+    if (this.items().length === before) return;
+    if (this.selected && !this.items().some(i => i.id === this.selected)) {
+      this.selected = null;
+    }
+    this.markCustomized();
+    this.save(true);
+    this.render();
+    this.updateAdjuster();
+    this.onStatus?.('Đã gỡ nút khỏi màn hình.');
+  }
+
+  removeById(id) {
+    const before = this.items().length;
+    this.current().items = this.items().filter(item => item.id !== id);
+    if (this.items().length === before) return;
+    if (this.selected === id) this.selected = null;
+    this.markCustomized();
+    this.save(true);
+    this.render();
+    this.updateAdjuster();
+    this.onStatus?.('Đã xóa nút.');
   }
 
   removeSelected() {
@@ -555,12 +854,7 @@ export class LayoutEditor {
       this.onStatus?.('Không thể xóa module điều khiển chính.');
       return;
     }
-    this.current().items = this.items().filter(item => item.id !== this.selected);
-    this.selected = null;
-    this.save();
-    this.render();
-    this.updateAdjuster();
-    this.onStatus?.('Đã xóa nút.');
+    this.removeById(this.selected);
   }
 
   setSize(size) {
@@ -569,17 +863,18 @@ export class LayoutEditor {
       const w = this.widgets()[this.selected];
       if (!w) return;
       w.scale = clamp(Math.round(size) / 100, 0.5, 1.8);
-      this.save();
+      this.markCustomized();
+      this.save(true);
       this.applyWidgetStyle(this.selected, w);
       this.updateAdjuster();
-      window.dispatchEvent(new Event('resize'));
       return;
     }
 
     const item = this.items().find(v => v.id === this.selected);
     if (!item) return;
     item.size = clamp(Math.round(size), 36, 140);
-    this.save();
+    this.markCustomized();
+    this.save(true);
     this.applyItemStyle(item);
     this.updateAdjuster();
   }
@@ -601,7 +896,8 @@ export class LayoutEditor {
     const item = this.items().find(v => v.id === this.selected);
     if (!item) return;
     item.opacity = clamp(Math.round(opacity * 100) / 100, 0.3, 1.0);
-    this.save();
+    this.markCustomized();
+    this.save(true);
     this.applyItemStyle(item);
     this.updateAdjuster();
   }
@@ -609,13 +905,17 @@ export class LayoutEditor {
   clear() {
     this.current().items = [];
     this.selected = null;
-    this.save();
+    this.markCustomized();
+    this.save(true);
     this.render();
     this.updateAdjuster();
     this.onStatus?.('Đã xóa toàn bộ nút tùy chỉnh của profile này.');
   }
 
   updateAdjuster() {
+    if (this.fabAddBtn) {
+      this.fabAddBtn.hidden = !this.editing || Boolean(this.selected);
+    }
     if (!this.adjuster) return;
     if (!this.editing || !this.selected) {
       this.adjuster.hidden = true;
@@ -747,6 +1047,9 @@ export class LayoutEditor {
       button.classList.toggle('layout-selected', this.editing && item.id === this.selected);
     }
     this.renderSelection();
+    if (this.paletteActiveCountEl) {
+      this.paletteActiveCountEl.textContent = `${this.items().length} nút đang bật`;
+    }
   }
 
   bindExistingDrag(button, item) {
@@ -786,7 +1089,8 @@ export class LayoutEditor {
           if (!this.drag || upEvent.pointerId !== this.drag.pointer) return;
           cleanup();
           this.drag = null;
-          this.save();
+          this.markCustomized();
+          this.save(true);
           this.renderSelection();
           this.updateAdjuster();
           this.onStatus?.('Đã lưu vị trí nút.');
@@ -864,7 +1168,26 @@ export class LayoutEditor {
       if (el) el.classList.toggle('layout-selected', this.editing && id === this.selected);
     }
     for (const button of this.layer.children) {
-      button.classList.toggle('layout-selected', this.editing && button.dataset.layoutId === this.selected);
+      const isSelected = this.editing && button.dataset.layoutId === this.selected;
+      button.classList.toggle('layout-selected', isSelected);
+      if (typeof button.querySelector === 'function') {
+        const existingBadge = button.querySelector('.layout-inline-delete');
+        if (existingBadge) existingBadge.remove();
+        if (isSelected && typeof document?.createElement === 'function') {
+          const del = document.createElement('div');
+          del.setAttribute('role', 'button');
+          del.setAttribute('aria-label', 'Xóa nút này');
+          del.className = 'layout-inline-delete';
+          del.textContent = '✕';
+          del.title = 'Xóa nút này';
+          del.addEventListener('pointerdown', ev => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            this.removeById(button.dataset.layoutId);
+          });
+          button.append(del);
+        }
+      }
     }
   }
 }

@@ -60,36 +60,48 @@ export class HPatternShifter {
   }
 
   bind() {
-    if (this.rangeBtn) {
-      this.rangeBtn.addEventListener('click', () => {
+    const bindInstantTap = (el, handler) => {
+      if (!el) return;
+      let lastPointerDown = -Infinity;
+      el.addEventListener('pointerdown', e => {
         if (window.app?.layoutEditor?.editing || !this.enabled || !window.app?.armed) return;
-        if (!this.truckActionsSupported || this.rangeBtn.disabled) return;
-        this.rangeHigh = !this.rangeHigh;
-        this.updateRangeUI();
-        const input = this.input || window.app?.input;
-        if (input) {
-          input.press('range', 'h-shifter:range');
-          input.release('range', 'h-shifter:range');
-        }
+        if (el.disabled) return;
+        e.preventDefault();
+        lastPointerDown = performance.now();
+        handler();
       });
-    }
+      el.addEventListener('click', () => {
+        if (performance.now() - lastPointerDown < 350) return;
+        handler();
+      });
+    };
 
-    if (this.splitBtn) {
-      this.splitBtn.addEventListener('click', () => {
-        if (window.app?.layoutEditor?.editing || !this.enabled || !window.app?.armed) return;
-        if (!this.truckActionsSupported || this.splitBtn.disabled) return;
-        this.splitHigh = !this.splitHigh;
-        this.updateSplitUI();
-        const input = this.input || window.app?.input;
-        if (input) {
-          input.press('splitter', 'h-shifter:splitter');
-          input.release('splitter', 'h-shifter:splitter');
-        }
-      });
-    }
+    bindInstantTap(this.rangeBtn, () => {
+      if (window.app?.layoutEditor?.editing || !this.enabled || !window.app?.armed) return;
+      if (!this.truckActionsSupported || this.rangeBtn.disabled) return;
+      this.rangeHigh = !this.rangeHigh;
+      this.updateRangeUI();
+      const input = this.input || window.app?.input;
+      if (input) {
+        input.press('range', 'h-shifter:range');
+        input.release('range', 'h-shifter:range');
+      }
+    });
+
+    bindInstantTap(this.splitBtn, () => {
+      if (window.app?.layoutEditor?.editing || !this.enabled || !window.app?.armed) return;
+      if (!this.truckActionsSupported || this.splitBtn.disabled) return;
+      this.splitHigh = !this.splitHigh;
+      this.updateSplitUI();
+      const input = this.input || window.app?.input;
+      if (input) {
+        input.press('splitter', 'h-shifter:splitter');
+        input.release('splitter', 'h-shifter:splitter');
+      }
+    });
 
     for (const button of this.buttons) {
-      button.addEventListener('click', () => {
+      bindInstantTap(button, () => {
         if (window.app?.layoutEditor?.editing || !this.enabled || !window.app?.armed) return;
         if (button.disabled) return;
         if (this.pointer !== null) {

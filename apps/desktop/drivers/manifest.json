@@ -1,0 +1,27 @@
+{
+  "updatedAt": "2026-11-26T09:43:33.295Z",
+  "drivers": {
+    "vigem": {
+      "id": "vigem",
+      "name": "ViGEmBus Driver (XInput)",
+      "filename": "ViGEmBus_Setup.exe",
+      "repo": "nefarius/ViGEmBus",
+      "version": "1.22.0",
+      "sourceUrl": "https://github.com/nefarius/ViGEmBus/releases/download/v1.22.0/ViGEmBus_1.22.0_x64_x86_arm64.exe",
+      "size": 6278576,
+      "sha256": "89220a7865076b342892f98865f3499fb7c4cfd673159e89d352c360fd014c6a",
+      "downloadedAt": "2026-11-26T09:43:15.870Z"
+    },
+    "vjoy": {
+      "id": "vjoy",
+      "name": "vJoy Driver (Virtual Joystick)",
+      "filename": "vJoySetup.exe",
+      "repo": "BrunnerInnovation/vJoy",
+      "version": "v2.2.2.0",
+      "sourceUrl": "https://github.com/BrunnerInnovation/vJoy/releases/download/v2.2.2.0/vJoySetup_v2.2.2.0_Win10_Win11.exe",
+      "size": 5302312,
+      "sha256": "ef569a3105cd301b89580f18f60c66b339e95296acf2c0dfcaf4b4bbf8ab68fe",
+      "downloadedAt": "2026-11-26T09:43:33.295Z"
+    }
+  }
+}

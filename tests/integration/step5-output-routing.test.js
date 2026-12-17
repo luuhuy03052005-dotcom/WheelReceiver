@@ -65,13 +65,19 @@ test('Step 5.C: Binding chưa khai báo resolve nhất quán default theo backen
   const pXInput = createProfile('generic', { backend: 'xinput' });
   const pVJoy = createProfile('generic', { backend: 'vjoy' });
 
-  // horn (index 25) mặc định là 'H' (72)
+  // On vjoy backend, horn (index 25) defaults to 'H' (72); on xinput backend, horn defaults to virtual Xbox L3 (key 0)
   const rHornX = resolveActionRoute(ACTIONS[25], pXInput);
   const rHornV = resolveActionRoute(ACTIONS[25], pVJoy);
-  assert.equal(rHornX.type, 'keyboard');
-  assert.equal(rHornX.key, 72);
+  assert.equal(rHornX.type, 'xinput');
   assert.equal(rHornV.type, 'keyboard');
   assert.equal(rHornV.key, 72);
+
+  // configFrames on xinput sets 0 for Xbox native controls (parkingBrake=34, camera=58, horn=25, pause=62, resetVehicle=63)
+  const framesXDef = configFrames(pXInput);
+  for (const idx of [25, 34, 58, 59, 60, 61, 62, 63]) {
+    const f = framesXDef.find(fr => fr[0] === 0x14 && fr[1] === idx);
+    assert.equal(f[2], 0, `Action index ${idx} must default to virtual Xbox output (key 0) on xinput`);
+  }
 
   // gear1 (index 0) trên vJoy mặc định không gán phím (key = 0) vì vJoy có direct button 1..6
   const rGearV = resolveActionRoute(ACTIONS[0], pVJoy, { buttons: 70 });
@@ -112,18 +118,28 @@ test('Step 5.C: Binding chưa khai báo resolve nhất quán default theo backen
 
 test('Step 5.D & 5.E: SupportsAction phản ánh đúng route và capability', () => {
   const pForza = createProfile('forza');
+  const pForzaExplicitKey = createProfile('forza', { keys: { 25: 72 } });
 
-  // Horn trên Forza có phím mặc định 72 -> nếu capabilities.keyboard = false thì không hoạt động
-  assert.equal(supportsAction(ACTIONS[25], pForza, { keyboard: true }), true);
-  assert.equal(supportsAction(ACTIONS[25], pForza, { keyboard: false }), false);
+  // Explicit keyboard binding for horn requires keyboard capability
+  assert.equal(supportsAction(ACTIONS[25], pForzaExplicitKey, { keyboard: true }), true);
+  assert.equal(supportsAction(ACTIONS[25], pForzaExplicitKey, { keyboard: false }), false);
 
-  // Action phụ trợ khi tắt phím (binding 0) trên XInput (không có virtual route) thì unavailable
-  const pNoHorn = createProfile('forza', { keys: { 25: 0 } });
-  assert.equal(supportsAction(ACTIONS[25], pNoHorn, { keyboard: true }), false);
+  // Default Forza (xinput) routes horn (L3), pause (Start), resetVehicle (Back), parkingBrake (A), camera (RB) natively without keyboard!
+  assert.equal(supportsAction(ACTIONS[25], pForza, { keyboard: false }), true);
+  assert.equal(supportsAction(ACTIONS[62], pForza, { keyboard: false }), true);
+  assert.equal(supportsAction(ACTIONS[63], pForza, { keyboard: false }), true);
+  assert.equal(supportsAction(ACTIONS[34], pForza, { keyboard: false }), true);
 
-  // Nhưng parkingBrake (handbrake) khi tắt phím trên XInput vẫn có virtual route qua XInput button A
-  const pNoPbKey = createProfile('forza', { keys: { 34: 0 } });
-  assert.equal(supportsAction(ACTIONS[34], pNoPbKey, { keyboard: true }), true);
+  // Auxiliary truck action without virtual Xbox route when binding=0 stays unsupported
+  const pNoWiper = createProfile('forza', { keys: { 20: 0 } });
+  assert.equal(supportsAction(ACTIONS[20], pNoWiper, { keyboard: true }), false);
+
+  // Direct Xbox buttons work only on xinput, never on vjoy
+  assert.equal(supportsAction('xboxStart', pForza), true);
+  assert.equal(supportsAction('xboxBack', pForza), true);
+  assert.equal(supportsAction('xboxL3', pForza), true);
+  assert.equal(supportsAction('xboxR3', pForza), true);
+  assert.equal(supportsAction('xboxStart', createProfile('ets2', { backend: 'vjoy' }), { buttons: 70 }), false);
 });
 
 test('Step 5.H & 5.I: vJoy Canonical mapping và Compact mode không collision', () => {

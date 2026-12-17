@@ -1,0 +1,7 @@
+@import url('../source/tokens/graphics-kit.css');
+
+body { margin: 0; padding: 24px; color: var(--wheel-kit-text); background: #071011; font: 14px/1.4 system-ui, sans-serif; }
+.kit-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); max-width: 960px; margin: 0 auto; }
+.kit-card { display: grid; gap: 10px; place-items: center; min-height: 150px; padding: 16px; background: var(--wheel-kit-surface); border: 1px solid rgba(145,190,177,.22); border-radius: 16px; }
+.kit-card img, .kit-card svg { width: 72px; height: 72px; object-fit: contain; color: var(--wheel-kit-accent); }
+.kit-card button { width: 100%; }

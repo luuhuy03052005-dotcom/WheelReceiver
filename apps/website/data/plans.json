@@ -1,0 +1,33 @@
+{
+  "updatedAt": "2026-12-09T00:00:00.000Z",
+  "sharedNotice": "Giá và điều kiện sử dụng sẽ được công bố chính thức khi mở bán.",
+  "plans": [
+    {
+      "id": "trial",
+      "name": "Dùng thử",
+      "status": "coming_soon",
+      "statusLabel": "Sắp ra mắt",
+      "price": null,
+      "trialDays": null,
+      "summary": "Trải nghiệm bộ nhận tín hiệu WheelReceiver trên Windows trong giai đoạn giới hạn trước khi chọn gói."
+    },
+    {
+      "id": "monthly",
+      "name": "Tháng",
+      "status": "coming_soon",
+      "statusLabel": "Sắp ra mắt",
+      "price": null,
+      "trialDays": null,
+      "summary": "Gói sử dụng linh hoạt theo từng tháng cho người chơi thường xuyên trên PC Windows."
+    },
+    {
+      "id": "yearly",
+      "name": "Năm",
+      "status": "coming_soon",
+      "statusLabel": "Sắp ra mắt",
+      "price": null,
+      "trialDays": null,
+      "summary": "Gói sử dụng dài hạn theo năm dành cho người dùng gắn bó lâu dài."
+    }
+  ]
+}

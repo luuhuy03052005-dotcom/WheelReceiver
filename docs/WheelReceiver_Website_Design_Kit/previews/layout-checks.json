@@ -1,0 +1,71 @@
+{
+  "date": "2026-10-08",
+  "browser": "Chromium 153 headless on Linux",
+  "results": [
+    {
+      "test": "One H1; unverified has no direct download link",
+      "status": "PASS"
+    },
+    {
+      "test": "Layout and anchor targets at 1440px",
+      "status": "PASS",
+      "viewport": 1440,
+      "body": 1440
+    },
+    {
+      "test": "Layout and anchor targets at 768px",
+      "status": "PASS",
+      "viewport": 768,
+      "body": 768
+    },
+    {
+      "test": "Layout and anchor targets at 390px",
+      "status": "PASS",
+      "viewport": 390,
+      "body": 390
+    },
+    {
+      "test": "Layout and anchor targets at 320px",
+      "status": "PASS",
+      "viewport": 320,
+      "body": 320
+    },
+    {
+      "test": "Mobile menu opens, Escape closes and returns focus; closed menu hidden",
+      "status": "PASS"
+    },
+    {
+      "test": "Mobile nav CTA reaches download with visible heading",
+      "status": "PASS",
+      "title": 558.40625,
+      "header": 73
+    },
+    {
+      "test": "FAQ opens and closes by keyboard",
+      "status": "PASS"
+    },
+    {
+      "test": "Reduced motion disables smooth scrolling",
+      "status": "PASS"
+    },
+    {
+      "test": "Forced no-blur fallback retains content",
+      "status": "PASS"
+    },
+    {
+      "test": "Skip link is first focusable control and moves focus to main",
+      "status": "PASS"
+    },
+    {
+      "test": "No browser console/page/HTTP errors",
+      "status": "PASS"
+    }
+  ],
+  "errors": [],
+  "limitations": [
+    "No real iPhone/Android or Safari run",
+    "No screen-reader or full WCAG conformance assessment",
+    "No field performance or installation/download verification",
+    "Verified release fixtures checked only by unit tests; default rendered state is unverified"
+  ]
+}

@@ -8,10 +8,15 @@ export const BUTTONS = Object.freeze({
   NONE:0, CLUTCH:0x0100, CLUTCH_QUICK:0x0100, LB:0x0100,
   CAMERA:0x0200, RB:0x0200,
   DPAD_UP:0x0001, DPAD_DOWN:0x0002, DPAD_LEFT:0x0004, DPAD_RIGHT:0x0008,
+  START:0x0010, BACK:0x0020,
+  LEFT_THUMB:0x0040, L3:0x0040, LS:0x0040,
+  RIGHT_THUMB:0x0080, R3:0x0080, RS:0x0080,
   HANDBRAKE:0x1000, A:0x1000,
   SHIFT_UP:0x2000, B:0x2000, PADDLE_UP:0x2000,
   SHIFT_DOWN:0x4000, X:0x4000, PADDLE_DOWN:0x4000, NITRO:0x8000, Y:0x8000
 });
+// Action indices routed directly as native Xbox 360 gamepad signals when backend==='xinput'
+export const XBOX_NATIVE_INDICES = new Set([7,8,9,25,34,58,59,60,61,62,63]);
 // Transmission mode identifiers sent in EXT_A byte 3
 export const GEAR_MODES = Object.freeze({AT:1,MT:2,MTC:3,H:4});
 const integer=(v,min,max)=>Number.isFinite(v)?Math.max(min,Math.min(max,Math.round(v))):0;
@@ -70,8 +75,9 @@ export function configFrames(profile,foregroundPid=0) {
     const b=new Uint8Array(8);b[0]=BINDING;b[1]=index;
     const isGear=index<10;
     const isAtGear=(profile?.mode==='AT'&&index===6)||(index>=7&&index<=9);
-    const defaultKey=((isGear&&profile.backend==='vjoy')||isAtGear)?0:(defaults[index]||0);
-    const isExplicit=profile.keys&&(index in profile.keys||String(index) in profile.keys);
+    const isXboxNative=profile?.backend==='xinput'&&XBOX_NATIVE_INDICES.has(index);
+    const defaultKey=((isGear&&profile?.backend==='vjoy')||isAtGear||isXboxNative)?0:(defaults[index]||0);
+    const isExplicit=profile?.keys&&(index in profile.keys||String(index) in profile.keys);
     const key=isExplicit?profile.keys[index]:defaultKey;
     b[2]=(typeof key==='number'&&key>=0&&key<=255)?key:0;
     frames.push(b);

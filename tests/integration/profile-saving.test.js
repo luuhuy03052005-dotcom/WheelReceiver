@@ -126,3 +126,63 @@ test('RuntimeManager - game switching does not overwrite other game profiles', (
     try { fs.unlinkSync(tmpFile); } catch {}
   }
 });
+
+test('Gateway - Layout package persistence and retrieval across network addresses', async () => {
+  const tmpDir = path.join(os.tmpdir(), `wheel-test-layout-${Date.now()}-${Math.random().toString(36).slice(2)}`);
+  fs.mkdirSync(tmpDir, { recursive: true });
+  const { createGatewayServer } = await import('../../apps/gateway/src/index.js');
+  const instance = createGatewayServer({ dataDir: tmpDir, detect: false });
+
+  await new Promise(r => instance.server.listen(0, '127.0.0.1', r));
+  const port = instance.server.address().port;
+
+  try {
+    // 1. Initial status hasStoredLayout is false
+    const initialStatus = instance.gateway.status();
+    assert.equal(initialStatus.hasStoredLayout, false);
+
+    // 2. Client sends custom layout package to Receiver
+    const customLayoutPayload = {
+      layouts: {
+        ets2: {
+          widgets: { 'hud-wheel': { x: 30, y: 40, scale: 1.2 } },
+          items: [{ id: 'horn-1', actionId: 'horn', x: 50, y: 20, size: 64, opacity: 1 }]
+        }
+      },
+      settings: { steeringRangeDeg: 900, autoCenterMs: 350 },
+      profiles: { ets2: { mode: 'H', range: 900 } },
+      updatedAt: 1700000000000
+    };
+
+    const postRes = await fetch(`http://127.0.0.1:${port}/api/layout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(customLayoutPayload)
+    });
+    assert.equal(postRes.status, 200);
+    const postJson = await postRes.json();
+    assert.equal(postJson.success, true);
+
+    // 3. Status now indicates hasStoredLayout is true
+    const updatedStatus = instance.gateway.status();
+    assert.equal(updatedStatus.hasStoredLayout, true);
+
+    // 4. File is written to disk in layouts.json
+    const layoutsFile = path.join(tmpDir, 'layouts.json');
+    assert.ok(fs.existsSync(layoutsFile));
+    const savedOnDisk = JSON.parse(fs.readFileSync(layoutsFile, 'utf8'));
+    assert.deepEqual(savedOnDisk.layouts.ets2.widgets['hud-wheel'], { x: 30, y: 40, scale: 1.2 });
+    assert.equal(savedOnDisk.layouts.ets2.items[0].id, 'horn-1');
+
+    // 5. User changes network address (new IP / new browser session) and fetches layout from Receiver
+    const getRes = await fetch(`http://127.0.0.1:${port}/api/layout`);
+    assert.equal(getRes.status, 200);
+    const getJson = await getRes.json();
+    assert.equal(getJson.success, true);
+    assert.deepEqual(getJson.data.layouts.ets2, customLayoutPayload.layouts.ets2);
+    assert.equal(getJson.data.settings.steeringRangeDeg, 900);
+  } finally {
+    await instance.close();
+    try { fs.rmSync(tmpDir, { recursive: true, force: true }); } catch {}
+  }
+});

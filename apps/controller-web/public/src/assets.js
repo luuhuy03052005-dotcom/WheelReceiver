@@ -8,25 +8,25 @@
  */
 
 export const ASSET_MAP = {
-  wheel: 'images/Wheel.png',
-  indicatorLeft: 'images/Si_nhan_trai.png',
-  indicatorRight: 'images/Si_nhan_phai.png',
-  horn: 'images/horn.png',
-  lowBeam: 'images/light_short.png',
-  highBeam: 'images/light_far.png',
-  starter: 'images/Start_Stop_engine.png',
-  ignition: 'images/Start_Stop_engine.png',
-  sequentialShifter: 'images/hop_so_tuan_tu.png'
+  wheel: 'graphics-kit/runtime/wheel/wheel-neutral.png',
+  indicatorLeft: 'graphics-kit/runtime/auxiliary/indicator-left.png',
+  indicatorRight: 'graphics-kit/runtime/auxiliary/indicator-right.png',
+  horn: 'graphics-kit/runtime/auxiliary/horn.png',
+  lowBeam: 'graphics-kit/runtime/auxiliary/low-beam.png',
+  highBeam: 'graphics-kit/runtime/auxiliary/high-beam.png',
+  starter: 'graphics-kit/runtime/auxiliary/engine-start.png',
+  ignition: 'graphics-kit/runtime/auxiliary/engine-start.png',
+  sequentialShifter: 'graphics-kit/runtime/shifter/sequential-idle.png'
 };
 
 export const ACTION_IMAGE_MAP = {
-  indicatorLeft: 'images/Si_nhan_trai.png',
-  indicatorRight: 'images/Si_nhan_phai.png',
-  horn: 'images/horn.png',
-  lowBeam: 'images/light_short.png',
-  highBeam: 'images/light_far.png',
-  starter: 'images/Start_Stop_engine.png',
-  ignition: 'images/Start_Stop_engine.png'
+  indicatorLeft: 'graphics-kit/runtime/auxiliary/indicator-left.png',
+  indicatorRight: 'graphics-kit/runtime/auxiliary/indicator-right.png',
+  horn: 'graphics-kit/runtime/auxiliary/horn.png',
+  lowBeam: 'graphics-kit/runtime/auxiliary/low-beam.png',
+  highBeam: 'graphics-kit/runtime/auxiliary/high-beam.png',
+  starter: 'graphics-kit/runtime/auxiliary/engine-start.png',
+  ignition: 'graphics-kit/runtime/auxiliary/engine-start.png'
 };
 
 export class AssetManager {

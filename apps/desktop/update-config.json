@@ -1,0 +1,7 @@
+{
+  "feedUrl": "https://pub-956c9c9becda4816a06b655b111ccf21.r2.dev",
+  "mandatoryByDefault": true,
+  "checkOnStartup": true,
+  "checkIntervalMinutes": 60,
+  "allowOfflineUse": true
+}

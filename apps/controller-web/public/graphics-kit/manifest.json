@@ -1,0 +1,32 @@
+{
+  "name": "WheelReceiver Controller Graphics Kit",
+  "version": "1.0.0",
+  "scope": ["wheel", "shifter", "auxiliary-buttons"],
+  "excluded": ["pedals"],
+  "style": "existing-controller-mint",
+  "runtime": {
+    "wheel": {
+      "neutral": "runtime/wheel/wheel-neutral.png",
+      "source": "images/Wheel.png",
+      "legacyAliases": ["images/Wheel.png"]
+    },
+    "shifter": {
+      "sequentialIdle": "runtime/shifter/sequential-idle.png",
+      "source": "images/hop_so_tuan_tu.png",
+      "legacyAliases": ["images/hop_so_tuan_tu.png"]
+    },
+    "auxiliary": {
+      "indicatorLeft": {"asset": "runtime/auxiliary/indicator-left.png", "source": "source/icons/indicator-left.svg", "legacyAliases": ["images/Si_nhan_trai.png"]},
+      "indicatorRight": {"asset": "runtime/auxiliary/indicator-right.png", "source": "source/icons/indicator-right.svg", "legacyAliases": ["images/Si_nhan_phai.png"]},
+      "horn": {"asset": "runtime/auxiliary/horn.png", "source": "source/icons/horn.svg", "legacyAliases": ["images/horn.png"]},
+      "lowBeam": {"asset": "runtime/auxiliary/low-beam.png", "source": "source/icons/low-beam.svg", "legacyAliases": ["images/light_short.png"]},
+      "highBeam": {"asset": "runtime/auxiliary/high-beam.png", "source": "source/icons/high-beam.svg", "legacyAliases": ["images/light_far.png"]},
+      "starter": {"asset": "runtime/auxiliary/engine-start.png", "source": "source/icons/engine-start.svg", "legacyAliases": ["images/Start_Stop_engine.png"]}
+    }
+  },
+  "states": ["neutral", "hover", "focus-visible", "pressed", "active", "disabled", "loading", "error"],
+  "variants": {"transmission": ["AT", "MT", "MTC", "H"], "connection": ["disconnected", "paired", "armed"]},
+  "responsive": {"mobile": "360-430px", "tablet": "768px", "desktopMin": "1280px", "touchTargetMin": "44px"},
+  "source": {"tokens": "source/tokens/graphics-kit.css", "icons": "source/icons"},
+  "validation": ["manifest/path resolution", "controller interaction smoke test", "visual preview at mobile/tablet/desktop"]
+}

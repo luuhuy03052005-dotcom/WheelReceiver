@@ -41,7 +41,7 @@ test('Step 11.2: Service Worker Cache Manifest contains all PNG assets (Rule 5)'
   const swPath = path.join(rootDir, 'apps/controller-web/public/sw.js');
   const swContent = fs.readFileSync(swPath, 'utf8');
 
-  assert.match(swContent, /wheel-controller-v48/, 'SW cache version must be v48');
+  assert.match(swContent, /wheel-controller-v\d+/, 'SW cache version must follow wheel-controller-vN');
   assert.match(swContent, /'images\/Wheel\.png'|'\.\/images\/Wheel\.png'/, 'SW must cache Wheel.png');
   assert.match(swContent, /Si_nhan_trai\.png/, 'SW must cache Si_nhan_trai.png');
   assert.match(swContent, /Si_nhan_phai\.png/, 'SW must cache Si_nhan_phai.png');

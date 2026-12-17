@@ -37,33 +37,91 @@ export class RuntimeManager extends EventEmitter{
     if(!this.settings.profiles||typeof this.settings.profiles!=='object')this.settings.profiles={};
     this.snapshot={processes:[],foregroundPid:0};this.matches=[];this.candidate=null;this.stable=0;
     this.profile=createProfile(this.settings.manualGame,this.settings.profiles[this.settings.manualGame]);
-    this.revision=1;this.targetPid=0;this.focused=false;this.detectError=null;this.adapters=[];
+    this.revision=1;this.targetPid=0;this.focused=false;this.detectError=null;this.adapters=[];this._workerRestarts=0;this._closed=false;
+    this._lastObserveSig='';this._lastIfacesSig='';this._lastNetCacheSig='';this._cachedNetworks=null;this._adaptersSig='';
     if(options.detect!==false&&process.platform==='win32')this.start();
   }
-  persist(){if(!this.file)return;fs.mkdirSync(path.dirname(this.file),{recursive:true});const temp=this.file+'.tmp';fs.writeFileSync(temp,JSON.stringify({version:1,settings:this.settings}));fs.renameSync(temp,this.file);}
-  start(){
+  persist(){
+    if(!this.file)return;
+    fs.mkdirSync(path.dirname(this.file),{recursive:true});
+    const content=JSON.stringify({version:1,settings:this.settings});
+    const temp=`${this.file}.${process.pid}.${Date.now()}.tmp`;
+    try{
+      fs.writeFileSync(temp,content,'utf8');
+      fs.renameSync(temp,this.file);
+    }catch{
+      try{if(fs.existsSync(temp))fs.unlinkSync(temp);}catch{}
+      fs.writeFileSync(this.file,content,'utf8');
+    }
+  }
+  _spawnWorker(){
+    if(this._closed)return;
     // Bundled desktop supplies this script path; ESM gateway resolves its sibling.
     const dir=typeof __dirname!=='undefined'?path.resolve(__dirname,'../gateway/src'):path.dirname(fileURLToPath(import.meta.url));
     this.worker=spawn('powershell.exe',['-NoProfile','-NonInteractive','-ExecutionPolicy','Bypass','-File',this.discoverScript||path.join(dir,'discover.ps1')],{windowsHide:true,stdio:['ignore','pipe','pipe']});
-    let pending='';this.worker.stdout.on('data',chunk=>{pending+=chunk;let n;while((n=pending.indexOf('\n'))>=0){const line=pending.slice(0,n);pending=pending.slice(n+1);try{this.observe(JSON.parse(line));}catch{}}});
+    let pending='';this.worker.stdout.on('data',chunk=>{pending+=chunk;let n;while((n=pending.indexOf('\n'))>=0){const line=pending.slice(0,n);pending=pending.slice(n+1);try{this.observe(JSON.parse(line));this._workerRestarts=0;}catch{}}});
     this.worker.on('error',e=>{this.detectError=e.message;this.emit('status');});
     this.worker.stderr.on('data',()=>{this.detectError='Không đọc được tiến trình; có thể chọn profile thủ công.';});
-    this.worker.on('exit',()=>{this.focused=false;this.detectError='Nhận diện game đã dừng; chọn thủ công hoặc khởi động lại Receiver.';this.emit('focus',false);this.emit('status');});
-    this.refreshNetworks();this.networkTimer=setInterval(()=>this.refreshNetworks(),5000);this.networkTimer.unref();
+    this.worker.on('exit',()=>{
+      this.focused=false;this.emit('focus',false);
+      if(!this._closed&&this._workerRestarts<3){
+        this._workerRestarts++;
+        this.detectError='Đang khởi động lại bộ nhận diện game…';this.emit('status');
+        clearTimeout(this._restartTimer);
+        this._restartTimer=setTimeout(()=>this._spawnWorker(),2000*this._workerRestarts);
+        this._restartTimer.unref();
+      }else{
+        this.detectError='Nhận diện game đã dừng; chọn thủ công hoặc khởi động lại Receiver.';this.emit('status');
+      }
+    });
   }
-  refreshNetworks(){
+  start(){
+    this._spawnWorker();
+    this.refreshNetworks(true);
+    this.networkTimer=setInterval(()=>this.refreshNetworks(false),5000);
+    this.networkTimer.unref();
+  }
+  _interfacesSignature(){
+    const ifaces=os.networkInterfaces();
+    const parts=[];
+    for(const [name,entries] of Object.entries(ifaces)){
+      for(const e of entries||[]){
+        if(e.family==='IPv4'&&!e.internal)parts.push(`${name}=${e.address}`);
+      }
+    }
+    return parts.sort().join('|');
+  }
+  refreshNetworks(force=true){
     if(process.platform!=='win32')return Promise.resolve(this.status().networks);
+    const sig=this._interfacesSignature();
+    if(!force&&this.adapters.length>0&&sig===this._lastIfacesSig){
+      return Promise.resolve(this.status().networks);
+    }
+    this._lastIfacesSig=sig;
     if(this._refreshingNetworks)return this._refreshingNetworks;
     const command='Get-CimInstance Win32_NetworkAdapter | Where-Object { $_.NetConnectionID } | Select-Object @{n="name";e={$_.NetConnectionID}},@{n="description";e={$_.Name}},@{n="pnpDeviceId";e={$_.PNPDeviceID}},@{n="interfaceIndex";e={$_.InterfaceIndex}},@{n="enabled";e={$_.NetEnabled}} | ConvertTo-Json -Compress';
     this._refreshingNetworks=new Promise(resolve=>execFile('powershell.exe',['-NoProfile','-NonInteractive','-Command',command],{windowsHide:true,timeout:8000},(err,stdout)=>{
       this._refreshingNetworks=null;
-      if(!err){try{const value=JSON.parse(stdout);this.adapters=(Array.isArray(value)?value:[value]).filter(Boolean);this.emit('status');}catch{}}
+      if(!err){
+        try{
+          const value=JSON.parse(stdout);
+          const next=(Array.isArray(value)?value:[value]).filter(Boolean);
+          const nextJson=JSON.stringify(next);
+          const changed=nextJson!==this._adaptersSig;
+          this.adapters=next;
+          this._adaptersSig=nextJson;
+          if(changed){this._lastNetCacheSig='';this.emit('status');}
+        }catch{}
+      }
       resolve(this.status().networks);
     }));
     return this._refreshingNetworks;
   }
   observe(snapshot){
-    if(snapshot.error){this.detectError=snapshot.error;this.emit('status');return;}
+    if(snapshot.error){
+      if(this.detectError!==snapshot.error){this.detectError=snapshot.error;this.emit('status');}
+      return;
+    }
     this.detectError=null;this.snapshot=snapshot;
     const result=detectGame(snapshot.processes,snapshot.foregroundPid,this.settings.custom);this.matches=result.matches;
     const selected=this.settings.selection==='manual'?result.matches.find(m=>m.gameId===this.settings.manualGame&&m.foreground):result.selected;
@@ -74,10 +132,22 @@ export class RuntimeManager extends EventEmitter{
     if(this.targetPid!==0&&!snapshot.processes.some(p=>p.pid===this.targetPid)){
       this.targetPid=0;this.focused=false;
     }
-    if(selected&&this.stable>=2&&(selected.gameId!==this.profile.gameId||selected.pid!==this.targetPid)){
-      this.targetPid=selected.pid;this.profile=createProfile(selected.gameId,this.settings.profiles[selected.gameId]);this.focused=true;this.revision++;this.emit('profile');
+    let profileChanged=false;
+    if(selected&&this.stable>=2){
+      if(selected.gameId!==this.profile.gameId){
+        this.targetPid=selected.pid;this.profile=createProfile(selected.gameId,this.settings.profiles[selected.gameId]);this.focused=true;this.revision++;profileChanged=true;this.emit('profile');
+      }else if(selected.pid!==this.targetPid){
+        // Same game gained focus (or restarted with new PID): attach targetPid quietly without pausing or bumping profile revision!
+        this.targetPid=selected.pid;
+        this.focused=true;
+        this.emit('target-pid',this.targetPid);
+      }
     }
-    this.emit('status');
+    const obsSig=`${this.focused}|${this.targetPid}|${this.revision}|${this.matches.map(m=>`${m.gameId}:${m.pid}:${m.foreground}`).join(',')}`;
+    if(profileChanged||obsSig!==this._lastObserveSig){
+      this._lastObserveSig=obsSig;
+      this.emit('status');
+    }
   }
   choose({selection,gameId,profile,executable,reset}={}){
     if(selection && !['auto','manual'].includes(selection))throw new Error('Chế độ profile không hợp lệ');
@@ -115,7 +185,14 @@ export class RuntimeManager extends EventEmitter{
     const match=this.matches.find(m=>m.gameId===id&&m.foreground);this.targetPid=match?.pid||0;this.focused=!!match;
     this.revision++;this.persist();this.emit('profile');this.emit('status');
   }
+  _networks(){
+    const sig=`${this._interfacesSignature()}#${this._adaptersSig}`;
+    if(this._cachedNetworks&&sig===this._lastNetCacheSig)return this._cachedNetworks;
+    this._lastNetCacheSig=sig;
+    this._cachedNetworks=networkChoices(undefined,this.adapters);
+    return this._cachedNetworks;
+  }
   status(){return {selection:this.settings.selection,profile:this.profile,profiles:this.settings.profiles,custom:this.settings.custom,revision:this.revision,targetPid:this.targetPid,
-    focused:this.focused,matches:this.matches,error:this.detectError,networks:networkChoices(undefined,this.adapters)};}
-  close(){clearInterval(this.networkTimer);this.worker?.removeAllListeners('exit');this.worker?.kill();}
+    focused:this.focused,matches:this.matches,error:this.detectError,networks:this._networks()};}
+  close(){this._closed=true;clearTimeout(this._restartTimer);clearInterval(this.networkTimer);this.worker?.removeAllListeners('exit');this.worker?.kill();}
 }

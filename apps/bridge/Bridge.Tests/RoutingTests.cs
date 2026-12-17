@@ -78,7 +78,9 @@ public class FakeVJoyController : IVJoyController
     public bool ClickButton(uint buttonId, int ms) => true;
     public Task<bool> ClickButtonAsync(uint buttonId, int ms, CancellationToken ct) => Task.FromResult(true);
 
-    public bool SetAxisX(int value) => true;
+    public int LastAxisX { get; private set; }
+    public int AxisXCalls { get; private set; }
+    public bool SetAxisX(int value) { LastAxisX = value; AxisXCalls++; return true; }
     public bool SetAxisY(int value) => true;
     public bool SetAxisZ(int value) => true;
     public bool SetAxisRx(int value) => true;
@@ -641,6 +643,103 @@ public class RoutingTests
         received = mockOutput.StateHistory[^1];
         Assert.Equal(0, received.Buttons & 0x0008); // DPad Right stripped from virtual output
         Assert.Equal(0UL, received.ExtendedButtons & (1UL << 8));
+    }
+
+    [Fact]
+    public void Audit_VJoy_DeltaThrottling_EliminatesRedundantButtonIOCTLs_And_SymmetricCenter()
+    {
+        var vjoy = new FakeVJoyController { ButtonCount = 70 };
+        var adapter = new VJoyGamepadAdapter(vjoy);
+        adapter.Initialize();
+
+        // Neutral steering (0) must map cleanly to exact center 16384 (not truncated to 16383)
+        adapter.ResetToNeutral();
+        Assert.Equal(16384, vjoy.LastAxisX);
+
+        // Establish initial GearMode = 1
+        adapter.UpdateState(new ControllerState(0x11, 1, 0, 0, 0, 0, 0, 0, GearMode: 1));
+        vjoy.ButtonEvents.Clear();
+        int axisCallsBefore = vjoy.AxisXCalls;
+
+        // Stream 120 steering ticks with unchanged buttons in the same mode
+        for (int i = 2; i <= 121; i++)
+        {
+            short steer = (short)(i * 200);
+            adapter.UpdateState(new ControllerState(0x11, (byte)i, 0, steer, 0, 128, 0, 0, GearMode: 1));
+        }
+
+        // Only Axis X changed -> 120 axis updates, and ZERO redundant button IOCTLs!
+        Assert.Equal(120, vjoy.AxisXCalls - axisCallsBefore);
+        Assert.Empty(vjoy.ButtonEvents);
+    }
+
+    private sealed class FakeAtomicVJoyController : FakeVJoyController, IAtomicVJoyController
+    {
+        public List<(int X, int Y, int Z, int Rx, uint B0, uint B1, uint B2, uint B3)> Reports { get; } = new();
+
+        public bool CommitReport(int axisX, int axisY, int axisZ, int axisRx, uint buttons0To31, uint buttons32To63, uint buttons64To95, uint buttons96To127)
+        {
+            Reports.Add((axisX, axisY, axisZ, axisRx, buttons0To31, buttons32To63, buttons64To95, buttons96To127));
+            return true;
+        }
+    }
+
+    [Fact]
+    public void Audit_VJoy_AtomicCommitReport_SendsAllAxesAnd70ButtonsInSingleCall_AndDedupesUnchanged()
+    {
+        var vjoy = new FakeAtomicVJoyController { ButtonCount = 70 };
+        var adapter = new VJoyGamepadAdapter(vjoy);
+        adapter.Initialize();
+
+        // Neutral reset sends 1 atomic report: X=16384, Y=0, Z=0, Rx=0, all buttons 0
+        adapter.ResetToNeutral();
+        Assert.Single(vjoy.Reports);
+        var neutral = vjoy.Reports[0];
+        Assert.Equal((16384, 0, 0, 0, 0u, 0u, 0u, 0u), neutral);
+
+        // Active frame with all 4 axes + gear1 (btn 1 -> B0 bit 0) + handbrake (btn 11 -> B0 bit 10) + action 63 (btn 70 -> B2 bit 5)
+        vjoy.Reports.Clear();
+        var active = new ControllerState(0x11, 1, 0x1000, 20000, 128, 255, 200, (1UL << 0) | (1UL << 63), GearMode: 4);
+        adapter.UpdateState(active);
+        Assert.Single(vjoy.Reports);
+        var rep = vjoy.Reports[0];
+        Assert.True(rep.X > 25000 && rep.X < 27000);
+        Assert.Equal(32767, rep.Y);
+        Assert.True(rep.Z > 16000 && rep.Z < 17000);
+        Assert.True(rep.Rx > 25000 && rep.Rx < 26000);
+        Assert.Equal((1u << 0) | (1u << 10), rep.B0);
+        Assert.Equal(0u, rep.B1);
+        Assert.Equal(1u << 5, rep.B2); // Button 70 = index 69 = 64 + 5
+
+        // Repeating identical state immediately is deduplicated (no extra IOCTL)
+        adapter.UpdateState(active with { Sequence = 2 });
+        Assert.Single(vjoy.Reports);
+    }
+
+    [Fact]
+    public void Xbox_StartBackL3_RespectsExclusiveRouting_WithoutDuplicateKey()
+    {
+        var keyboard = new FakeKeyboardSender();
+        var fg = new FakeForegroundProvider { ForegroundPid = 1234 };
+        var mockOutput = new MockGamepadAdapter();
+        mockOutput.Initialize();
+
+        var router = new RoutedGamepadAdapter(mock: true, customOutput: mockOutput, keyboardSender: keyboard, foregroundProvider: fg);
+        router.Configure(1);
+        router.TargetPid = 1234;
+
+        // When unbound (0): Start (bit 62 / 0x0010) passes straight to virtual XInput without keyboard Esc
+        router.Bind(62, 0);
+        router.UpdateState(new ControllerState(0x11, 1, 0x0010, 0, 0, 0, 0, 1UL << 62));
+        Assert.Empty(keyboard.History);
+        Assert.Equal(0x0010, mockOutput.StateHistory[^1].Buttons & 0x0010);
+
+        // When bound to Escape (27): routes exclusively to keyboard and strips Start bit from virtual output
+        router.ResetToNeutral();
+        router.Bind(62, 27);
+        router.UpdateState(new ControllerState(0x11, 2, 0x0010, 0, 0, 0, 0, 1UL << 62));
+        Assert.Contains(((byte)27, true), keyboard.History);
+        Assert.Equal(0, mockOutput.StateHistory[^1].Buttons & 0x0010);
     }
 }
 
